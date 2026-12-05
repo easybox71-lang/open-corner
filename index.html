@@ -139,7 +139,7 @@ function scrubVal(v){
   if (v.length > 4000) return {v:v, hits:0};                 /* 媒体 base64 / 长文 */
   if (/^https?:\/\//i.test(v) || /^data:/i.test(v)) return {v:v, hits:0};
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-/i.test(v)) return {v:v, hits:0}; /* UUID */
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return {v:v, hits:0};              /* 邮箱 */
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return {v:v, hits:0};              /* 邮箱字段本身 */
   var r = scan(v);
   return {v:r.text, hits:r.hits};
 }
@@ -227,7 +227,7 @@ document.addEventListener('focusout', function(e){ hideTip(); }, true);
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
-<title>Open Corner · 小论坛 v3.0.9（个人信息公开卡 · 首进随机昵称 · 轻量单文件 / 流畅动效 · 固定尺寸详情弹窗 / 公告恒定两行预览 / 公告实时互通 / 全输入框敏感词检测 / 账号凭证保护）</title>
+<title>Open Corner · 小论坛 v3.0.10（个人信息公开卡 · 首进随机昵称 · 轻量单文件 / 流畅动效 · 固定尺寸详情弹窗 / 公告恒定两行预览 / 公告实时互通 / 全输入框敏感词检测 / 搜索覆盖作者与分类 / 后台省电退订 / 账号凭证保护）</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
 :root{
@@ -1642,7 +1642,7 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
     <h3>🏫 关于 Open Corner</h3>
     <div class="tip">一个开放的小角落：不限学校、不限身份，人不多，但话都算话。</div>
     <p style="line-height:1.8;color:var(--sub);font-size:14px;margin:14px 0">Open Corner 不追求做成大平台：没有推荐算法，也不推热门，帖子按时间排，谁发都能被看见。这里不收门票，也不分身份，你来自哪里、做什么都不重要——只要别拿别人的隐私和尊严当话题。</p>
-    <div class="tip" style="margin-top:10px">当前版本 <b>v3.0.9</b>：① <b>不卡了，内容也来得更快</b>——上一版把动画补全后，卡顿其实是三类"看着不显眼、每帧都在烧 GPU"的东西：顶栏 / 侧栏 / 底栏 / 弹窗上整片实时毛玻璃，滚动和换页时每帧都要重新做一次背景模糊；每条帖子卡片都永久挂着 <code>will-change</code>，一屏 20 条就是 20 个常驻图层；启动页还有一层 22 秒无限旋转的全屏模糊和 1 秒白场品牌动画。这些全部拆掉（观感几乎无差），实测开弹窗从 25ms/帧 回到 16.7ms/帧（满 60fps），切页、滚动都不再掉帧；进入论坛的首屏时间也从 ~3.2s 降到 ~1.2s。② <b>详情弹窗固定尺寸</b>——公告详情不再跟着正文长短伸缩：固定高度、标题与按钮钉住不动、正文在中间区域上下滑动，滚到底部提示和渐隐自动消失；公告末尾多余空行也一并折叠（以前正是它把弹窗顶出一大片空白）。「编辑通报」「修改帖子」同样改成固定高度 + 内部滚动，长内容不会再把弹窗往下拽。③ <b>切分类不再等网络</b>——点左侧分类先用本地已有的帖子瞬间出内容并播放淡入，后台再静默补数据；内容没变就不重绘（不闪、不打断动画），本地没有该分类内容时先显示骨架屏，而不是先甩一句"这里还没有动态"再跳变。<br>v3.0.8：① <b>全站过渡动画重做</b>——「首页 ↔ 我的」改成带方向的滑入（去我的从右边来、回首页从左边退），顶端导航下划线从中间滑开；点左侧分类切换板块时，旧列表先淡下去、新内容整块淡入、每条帖子再错峰上浮；「我的」页切 tab 有面板入场；帖子详情打开是滑入、关闭是下沉淡出（不再是「啪」一下消失）；通知 / 私信全屏面板从下方浮入；新手教程翻页改成 500ms 顺滑横滑，文案跟着错峰进场。所有动画只动 transform / opacity，播完立刻回到默认态、不留常驻合成层（这正是之前视频黑屏的病根）。② <b>公告恒定两行</b>——以前写着"3 行"，而那条公告刚好就是 3 行，于是既不渐隐也不出「查看详情」，看着就像把整段硬塞进卡片、把公告板撑高。现在预览固定 2 行、超出必裁必渐隐、必给「🔎 查看详情」，卡片高度不再随内容变化。③ <b>帖子正文预览</b>同步修好——它和公告一样依赖 <code>-webkit-line-clamp</code>，新版浏览器已经不认，现在改成按行高限高，长帖一定会截断并渐隐。<br>v3.0.7：① 修好了两件会让你「账号进不去、名字变默认」的事。① <b>老账号登不上</b>——登录时先试新邮箱域，失败就直接停了，从没试过旧域，而服务器对「查无此人」和「密码错」返回的是同一句提示，代码分辨不出来，于是账号密码全对也永远报「账号名称或密码不对」；现在两个域都试完才下结论，并且记住上次成功的域，第二次登录更快。② <b>换账号后所有人的昵称头像都变成「路过的人 😀」</b>——登录态过期时页面会自动重建一个新账号，但作者资料那一次已经读失败、且不会重试，页面就此定格不再重画；现在会等登录态落定后补读一次，读不到才用默认值。<br>v3.0.5：公告不再折叠——正文永远完整显示，页面里不再有「展开全文 / 查看详情」两个按钮；公告超过 5 行时正文自己变成一个可滚动的小窗口，底部有一道渐隐提示还能往下看，不会再出现「点了没变化」。<br>v3.0.4 修好了「视频只黑屏不播」和「图片加载慢」——视频格取消了会吃掉画面的 <code>contain:paint</code>，详情页容器不再常驻 transform 合成层，播放器改成点了就按需加载并显示「加载中 / 缓冲中」；发帖视频超过 4.5MB 会自动压到 720p 约 2.4MB，别人点开基本一两秒就能看。<br>图片改成先用小缩略图秒出、空闲时再换高清原图，并且在触屏设备上关掉了会「把图裁掉一圈」的悬停放大。<br>v3.0.3 修好了「修改资料」弹窗滑不动的问题——滚动改由弹窗卡片整体承担，底部按钮吸底常驻，iPad / iPhone / 桌面都能正常上下滑。<br>v3.0.2 起个人资料新增「个人信息卡」——性别、生日、年龄、星座、工作状态、学校，每一项都能单独选择是否对外展示，公开后显示在帖子作者名旁、个人主页和简介下方；没打开展示的项别人看不到。<br>首次进入会自动分配一个随机昵称（例如「路过的人1234」），随时可在「修改资料」里改，改过之后不会被覆盖。<br>管理员后台、举报与惩罚、公告实时互通、敏感词检测（覆盖每个文本输入框，命中整词替换为 ***）全部保留，逻辑与数据未改动。<br>账号凭证照旧：登录密码只生成一次、只读不改；「重新读取凭证」有读取中 / 成功 / 失败三态提示。<br>找回账号用的派生邮箱域已换为 opencorner.forum.app，同时兼容旧域，老账号不受影响。</div>
+    <div class="tip" style="margin-top:10px">当前版本 <b>v3.0.10</b>：① <b>搜索覆盖作者与分类</b>——右上角搜索除了搜正文，现在也能直接按「作者昵称」和「分类名」（比如搜「学习」「表白墙」）找到对应帖子，找人的帖子、找某个板块的内容更方便。② <b>后台自动省电</b>——切到别的标签页 / 最小化时，页面会主动断开实时订阅、停止无谓的网络心跳，回到前台再自动重连并补一次同步，后台挂机更省电省流量，回来内容照样是最新的。<br>v3.0.9：① <b>不卡了，内容也来得更快</b>——上一版把动画补全后，卡顿其实是三类"看着不显眼、每帧都在烧 GPU"的东西：顶栏 / 侧栏 / 底栏 / 弹窗上整片实时毛玻璃，滚动和换页时每帧都要重新做一次背景模糊；每条帖子卡片都永久挂着 <code>will-change</code>，一屏 20 条就是 20 个常驻图层；启动页还有一层 22 秒无限旋转的全屏模糊和 1 秒白场品牌动画。这些全部拆掉（观感几乎无差），实测开弹窗从 25ms/帧 回到 16.7ms/帧（满 60fps），切页、滚动都不再掉帧；进入论坛的首屏时间也从 ~3.2s 降到 ~1.2s。② <b>详情弹窗固定尺寸</b>——公告详情不再跟着正文长短伸缩：固定高度、标题与按钮钉住不动、正文在中间区域上下滑动，滚到底部提示和渐隐自动消失；公告末尾多余空行也一并折叠（以前正是它把弹窗顶出一大片空白）。「编辑通报」「修改帖子」同样改成固定高度 + 内部滚动，长内容不会再把弹窗往下拽。③ <b>切分类不再等网络</b>——点左侧分类先用本地已有的帖子瞬间出内容并播放淡入，后台再静默补数据；内容没变就不重绘（不闪、不打断动画），本地没有该分类内容时先显示骨架屏，而不是先甩一句"这里还没有动态"再跳变。<br>v3.0.8：① <b>全站过渡动画重做</b>——「首页 ↔ 我的」改成带方向的滑入（去我的从右边来、回首页从左边退），顶端导航下划线从中间滑开；点左侧分类切换板块时，旧列表先淡下去、新内容整块淡入、每条帖子再错峰上浮；「我的」页切 tab 有面板入场；帖子详情打开是滑入、关闭是下沉淡出（不再是「啪」一下消失）；通知 / 私信全屏面板从下方浮入；新手教程翻页改成 500ms 顺滑横滑，文案跟着错峰进场。所有动画只动 transform / opacity，播完立刻回到默认态、不留常驻合成层（这正是之前视频黑屏的病根）。② <b>公告恒定两行</b>——以前写着"3 行"，而那条公告刚好就是 3 行，于是既不渐隐也不出「查看详情」，看着就像把整段硬塞进卡片、把公告板撑高。现在预览固定 2 行、超出必裁必渐隐、必给「🔎 查看详情」，卡片高度不再随内容变化。③ <b>帖子正文预览</b>同步修好——它和公告一样依赖 <code>-webkit-line-clamp</code>，新版浏览器已经不认，现在改成按行高限高，长帖一定会截断并渐隐。<br>v3.0.7：① 修好了两件会让你「账号进不去、名字变默认」的事。① <b>老账号登不上</b>——登录时先试新邮箱域，失败就直接停了，从没试过旧域，而服务器对「查无此人」和「密码错」返回的是同一句提示，代码分辨不出来，于是账号密码全对也永远报「账号名称或密码不对」；现在两个域都试完才下结论，并且记住上次成功的域，第二次登录更快。② <b>换账号后所有人的昵称头像都变成「路过的人 😀」</b>——登录态过期时页面会自动重建一个新账号，但作者资料那一次已经读失败、且不会重试，页面就此定格不再重画；现在会等登录态落定后补读一次，读不到才用默认值。<br>v3.0.5：公告不再折叠——正文永远完整显示，页面里不再有「展开全文 / 查看详情」两个按钮；公告超过 5 行时正文自己变成一个可滚动的小窗口，底部有一道渐隐提示还能往下看，不会再出现「点了没变化」。<br>v3.0.4 修好了「视频只黑屏不播」和「图片加载慢」——视频格取消了会吃掉画面的 <code>contain:paint</code>，详情页容器不再常驻 transform 合成层，播放器改成点了就按需加载并显示「加载中 / 缓冲中」；发帖视频超过 4.5MB 会自动压到 720p 约 2.4MB，别人点开基本一两秒就能看。<br>图片改成先用小缩略图秒出、空闲时再换高清原图，并且在触屏设备上关掉了会「把图裁掉一圈」的悬停放大。<br>v3.0.3 修好了「修改资料」弹窗滑不动的问题——滚动改由弹窗卡片整体承担，底部按钮吸底常驻，iPad / iPhone / 桌面都能正常上下滑。<br>v3.0.2 起个人资料新增「个人信息卡」——性别、生日、年龄、星座、工作状态、学校，每一项都能单独选择是否对外展示，公开后显示在帖子作者名旁、个人主页和简介下方；没打开展示的项别人看不到。<br>首次进入会自动分配一个随机昵称（例如「路过的人1234」），随时可在「修改资料」里改，改过之后不会被覆盖。<br>管理员后台、举报与惩罚、公告实时互通、敏感词检测（覆盖每个文本输入框，命中整词替换为 ***）全部保留，逻辑与数据未改动。<br>账号凭证照旧：登录密码只生成一次、只读不改；「重新读取凭证」有读取中 / 成功 / 失败三态提示。<br>找回账号用的派生邮箱域已换为 opencorner.forum.app，同时兼容旧域，老账号不受影响。</div>
     <div class="modal-actions"><button class="secondary" id="closeAbout">关闭</button></div>
   </div>
 </div>
@@ -3768,11 +3768,9 @@ async function batchAction(kind){
       toast('已批量'+({pin:'置顶',unpin:'取消置顶',hide:'隐藏',restore:'恢复'}[kind])+' '+ids.length+' 条');
     }
   }catch(e){toast('批量操作失败：'+e.message)}
-  invalidateStats();renderPosts();renderMyPage();
-  loadAdminPosts().then(()=>refreshAdmin()).catch(()=>refreshAdmin());
+  invalidateStats();
 }
 
-// 把图片压成 JPEG Blob（canvas 重绘压缩）
 async function compressImage(file,max=1000,quality=.72){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height;if(Math.max(w,h)>max){const k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
 // v2.0.5：顺带生成 ≤420px 小缩略图（几十 KB），列表/详情/聊天先秒出小图，原图按需加载
 let thumb=null;try{const k2=Math.min(1,420/Math.max(w,h));const tc=document.createElement('canvas');tc.width=Math.max(1,Math.round(w*k2));tc.height=Math.max(1,Math.round(h*k2));tc.getContext('2d').drawImage(c,0,0,tc.width,tc.height);thumb=tc.toDataURL('image/jpeg',.5)}catch(e){}
@@ -3862,6 +3860,7 @@ async function uploadMediaT(blob,kind='image'){
 }
 // v2.3.0：视频回归 —— 直传 Storage（不再 base64 入库），彻底规避 iOS 转码脆弱导致的"视频变图片"。
 // 策略：≤60s 硬限；≤45MB 原样直传（零转码，最快最稳）；>45MB 轻度压缩到 ≤50MB（Supabase 单文件上限），压不进则明确拒绝。
+
 async function handlePostVideo(file){
   if(!file||!file.size)throw new Error('视频读取失败，请重试');
   let dur=0;try{dur=await probeVideoDuration(file)||0}catch(e){}
@@ -4059,11 +4058,27 @@ function postHotScore(p){
   const ageHours=(Date.now()-new Date(p.created_at).getTime())/36e5;
   return engagement/Math.pow(ageHours+2,1.5);
 }
+
+// 分类显示名（'校园' 为旧数据值，仅作显示映射），renderPosts 与搜索共用
+function categoryLabel(cat){
+  const names={all:'全部动态',bagua:'闲聊',love:'表白墙',news:'新鲜事',校园:'生活',学习:'学习',生活:'生活',吐槽:'吐槽',求助:'求助','失物招领':'失物招领'};
+  return names[cat]||'全部动态';
+}
 function filteredPosts(){
-  // 本地近似过滤（分类/搜索）：让切分类、搜索时能“先渲染缓存、后台刷新”，不等网络
+  // 本地近似过滤（分类/搜索）：让切分类、搜索时能"先渲染缓存、后台刷新"，不等网络
   let arr=posts.filter(p=>!p.is_hidden);
   if(currentCategory!=='all')arr=arr.filter(p=>p.category===currentCategory);
-  if(searchText)arr=arr.filter(p=>(p.content||'').toLowerCase().includes(searchText));
+  // v3.0.10：搜索从「仅正文」扩展到「正文 + 作者昵称 + 分类名」，大小写不敏感
+  if(searchText){
+    const q=searchText;
+    arr=arr.filter(p=>{
+      if((p.content||'').toLowerCase().includes(q))return true;
+      const prof=profileFor(p.author_id);
+      if(prof&&(prof.nickname||'').toLowerCase().includes(q))return true;
+      if(categoryLabel(p.category).toLowerCase().includes(q))return true;
+      return false;
+    });
+  }
   arr.sort((a,b)=>{
     const pd=(b.is_pinned?1:0)-(a.is_pinned?1:0);if(pd)return pd;
     return sortMode==='new'?new Date(b.created_at).getTime()-new Date(a.created_at).getTime():postHotScore(b)-postHotScore(a)||new Date(b.created_at).getTime()-new Date(a.created_at).getTime();
@@ -4072,30 +4087,15 @@ function filteredPosts(){
 }
 // v2.0.6：刷新合并——发帖/实时事件/搜索同时触发多次刷新时只跑一次、只渲染一次，
 // 且刷新渲染不再播放入场动画（此前每次渲染都重新播动画 = 画面抖两下）
-// v3.0.8 通用「重播一次入场动画」工具：先摘类→强制重排→加类，并挂一个兜底定时器。
-// 页面上所有场景切换都走它，保证连点也会重新播放、且永远不会留下常驻的动画类。
-function playOnce(el,cls,ms){
-  if(!el||!cls)return;
-  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  el._ocTimers=el._ocTimers||{};
-  el.classList.remove(cls);
-  void el.offsetWidth;
-  el.classList.add(cls);
-  clearTimeout(el._ocTimers[cls]);
-  el._ocTimers[cls]=setTimeout(()=>el.classList.remove(cls),ms||600);
-  el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true});
-}
 let refreshInflight=false,refreshQueued=false,refreshQueuedAnim=false;
-// v3.0.8：withAnim 一路透传到 renderPosts，切换分类/搜索/排序时才真正有入场动画。
-// 以前这里两次都写死 renderPosts(false)，所以点左侧分类是"啪"一下换掉，完全没过渡。
-// v3.0.9：切分类不再"先等网络、再换内容"。
-// 以前是 refreshPosts(true,true,true)：本地先画一次，然后阻塞等一次完整请求回来再整体重绘 ——
-// 网络一慢，用户先看到空列表，几秒后内容才"跳"出来（这就是"内容显示慢"）。
-// 现在：① 点击立即用内存里的帖子本地过滤渲染（0ms，带动画）；
-//       ② 如果这个分类本地没内容，先摆骨架屏，而不是骗人的"这里还没有动态"；
-//       ③ 后台静默补数据，回来后再换一次（不闪、不重播动画），过期结果按 token 丢弃。
+// 信息流指纹：内容没变就不重绘。分类切换后服务端返回的往往和本地一模一样，
+// 以前会整块重建 innerHTML（白重排一次 + 打断入场动画），现在直接跳过。
+function feedSignature(){
+  return filteredPosts().map(p=>p.id+'|'+(p.content||'').length+'|'+(p.views||0)+'|'+(p.is_pinned?1:0)).join(',');
+}
+// v3.0.9：切分类不再"先等网络、再换内容"。点击立即用内存数据本地过滤渲染，
+// 后台静默补数据；内容指纹相同就完全不重绘；本地无该分类内容时先出骨架屏。
 let categoryToken=0,categoryLoading=false;
-// 每个分类最近一次拿到的列表：再次点回来时 0 等待直接出内容（后台仍会静默刷新）
 const categoryCache={};
 function switchCategory(cat){
   currentCategory=cat;
@@ -4108,27 +4108,21 @@ function switchCategory(cat){
   renderPosts(true);
   refreshCategorySilently(++categoryToken);
 }
-// 信息流指纹：内容没变就不重绘。分类切换后服务端返回的往往和本地一模一样，
-// 以前会整块重建 innerHTML（白重排一次 + 打断入场动画），现在直接跳过。
-function feedSignature(){
-  return filteredPosts().map(p=>p.id+'|'+(p.content||'').length+'|'+(p.views||0)+'|'+(p.is_pinned?1:0)).join(',');
-}
 async function refreshCategorySilently(token){
-  if(refreshInflight)return;              // 已有刷新在跑，等它回来统一渲染
+  if(refreshInflight)return;
   const before=posts.slice(),sigBefore=feedSignature();
   try{
     await retryable(()=>loadPosts(true),'加载帖子',0,12000);
-    if(token!==categoryToken)return;       // 期间用户又切了分类：这份结果已经过期
+    if(token!==categoryToken)return;
     const sameCat=p=>!p.is_hidden&&(currentCategory==='all'||p.category===currentCategory);
-    // 服务端这次空手而归（弱网/接口抖动）：保留本地已有内容，绝不把已经显示的列表清空
     if(!posts.some(sameCat)&&before.some(sameCat)){
       posts=before;categoryLoading=false;return;
     }
     if(currentCategory!=='all')categoryCache[currentCategory]=posts.slice();
     const hadSkel=!!($('postList')&&$('postList').querySelector('.skel-card'));
     categoryLoading=false;
-    if(!hadSkel&&feedSignature()===sigBefore)return;   // 内容一模一样：不重绘、不打断动画
-    renderPosts(hadSkel);                  // 之前是骨架屏的话，内容用入场动画接上
+    if(!hadSkel&&feedSignature()===sigBefore)return;
+    renderPosts(hadSkel);
   }catch(e){
     if(token===categoryToken){categoryLoading=false;renderPosts(false);}
   }
@@ -4145,6 +4139,19 @@ async function refreshPosts(reset=true,optimistic=false,withAnim=false){
   }
   if(refreshQueued){const a=refreshQueuedAnim;refreshQueued=false;refreshQueuedAnim=false;refreshPosts(true,false,a).catch(()=>{})}
 }
+// v3.0.8 通用「重播一次入场动画」工具：先摘类→强制重排→加类，并挂一个兜底定时器。
+// 页面上所有场景切换都走它，保证连点也会重新播放、且永远不会留下常驻的动画类。
+function playOnce(el,cls,ms){
+  if(!el||!cls)return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  el._ocTimers=el._ocTimers||{};
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  clearTimeout(el._ocTimers[cls]);
+  el._ocTimers[cls]=setTimeout(()=>el.classList.remove(cls),ms||600);
+  el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true});
+}
 async function loadMorePosts(){const list=$('postList');const btn=list&&list.querySelector('[data-act="loadmore"]');if(btn)btn.textContent='加载中…';try{await retryable(()=>loadPosts(false),'加载更多',0,15000);}catch(e){console.error(e);toast('加载更多失败：'+(e.message||e));}renderPosts(false);}
 function feedSkeletonHtml(){
   return Array.from({length:3}).map(()=>`<div class="skel-card" aria-hidden="true">
@@ -4156,9 +4163,7 @@ function feedSkeletonHtml(){
 }
 function renderPosts(animate=true){
   invalidateStats();
-  // 同上：'校园' 为旧数据值，仅作显示映射
-  const names={all:'全部动态',bagua:'闲聊',love:'表白墙',news:'新鲜事',校园:'生活',学习:'学习',生活:'生活',吐槽:'吐槽',求助:'求助','失物招领':'失物招领'};
-  const title=$('feedTitle'),newTitle=names[currentCategory]||'全部动态';
+  const title=$('feedTitle'),newTitle=categoryLabel(currentCategory);
   if(title&&title.textContent!==newTitle){
     title.textContent=newTitle;
     title.classList.remove('feed-title-swap');void title.offsetWidth;title.classList.add('feed-title-swap');
@@ -5273,7 +5278,16 @@ async function softSyncTick(full=false){
 function startSoftSync(){
   if(softSyncTimer)return;
   // 从后台切回前台：实时连接还正常就轻量同步；若已断（后台掉线）则全量刷新，补上被删/被改的帖子
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)softSyncTick(rtConnected()?false:true)});
+  document.addEventListener('visibilitychange',()=>{
+    // v3.0.10：页面隐藏时主动断开所有 Realtime channel——iOS 会在后台挂起 WebSocket，
+    // 心跳超时反而触发重连风暴；主动断开更省电省流量。回前台重建订阅 + 全量轻量同步。
+    if(document.hidden){
+      if(currentUser&&rtConnected()){try{client.removeAllChannels()}catch(e){}}
+    }else{
+      if(currentUser&&!rtConnected())resubscribeRealtime();
+      softSyncTick(rtConnected()?false:true);
+    }
+  });
   // 前台时的低频兜底轮询（标签页隐藏时自动暂停，省电省流量）；实时事件为主、轮询为辅，双通道保证互通及时
   softSyncTimer=setInterval(()=>{if(!document.hidden)softSyncTick(false)},8000);
 }
