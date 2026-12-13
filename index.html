@@ -1401,6 +1401,44 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
   .dlg-in,.skel-card{animation:none!important}
 }
 </style>
+
+<style id="oc-v354">
+/* v3.5.4 · 触摸可拖：tabs 放得下时也用 pan-y，让横向手势送达透镜 */
+.tabs:not(.xs){touch-action:pan-y}
+.mobile-nav,.nav-menu{touch-action:pan-y}
+.mobile-nav button,.nav-link,.tab{-webkit-tap-highlight-color:transparent}
+
+/* 侧栏：同款液态透镜（桌面竖排；手机端仍是可横滑的胶囊条） */
+.side-bub{position:absolute;left:0;top:0;width:0;height:0;border-radius:10px;z-index:0;opacity:0;pointer-events:none;
+  background:var(--bc,rgba(66,133,244,.14));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9);
+  transform:scale(var(--sx,1),var(--sy,1));
+  transition:top .6s var(--sp2),height .6s var(--sp2),opacity .25s,transform .5s var(--sp2),background .3s,box-shadow .3s}
+.side-bub.on{opacity:1}
+.sidebar.dragging .side-bub{transition:transform .35s var(--sp2),background .3s,box-shadow .3s}
+.sidebar.dn .side-bub{--sx:1.04;
+  background:rgba(255,255,255,.16)!important;
+  -webkit-backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.1);backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.1);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.62),inset 0 3px 8px rgba(255,255,255,.55),
+    inset 0 5px 9px -3px rgba(66,133,244,.45),inset 0 -5px 9px -3px rgba(234,67,53,.40),
+    0 0 0 1px rgba(0,0,0,.10),0 12px 30px rgba(40,70,140,.18)!important}
+.sidebar .hot{color:var(--ink)!important;font-weight:600}
+@media(min-width:769px){
+  .sidebar{user-select:none;-webkit-user-select:none}
+  .sidebar.lg-lens .side-item{z-index:1}
+  .sidebar.lg-lens .side-item.active{background:transparent!important}
+}
+@media(max-width:768px){ .side-bub{display:none} }
+
+
+/* 激活项文字：旧版蓝渐变遗留的 color:#fff!important 会让浅色胶囊上的字发白，这里收回 */
+.sidebar .side-item.active,.sidebar .side-item.active:hover{color:var(--ink)!important;font-weight:600}
+
+/* 搜索框：外层是胶囊，里面的输入框不再叠第二层边框 */
+.search-wrap .search-input,.search-wrap .search-input:focus{
+  border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;outline:0}
+.search-wrap:focus-within{border-color:var(--ac)!important;box-shadow:0 0 0 3px rgba(26,115,232,.14)}
+</style>
 </head>
 <body><script>document.documentElement.classList.add('preboot-done')</script><div class="oc-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><script>/* v3.0.1：本地存储键名已去掉旧校名。
    下面这张表是唯一还认识旧键名的地方，作用是把老访客的引导完成状态、
@@ -1446,6 +1484,7 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
 
 <div class="container">
   <aside class="sidebar" id="sidebar">
+    <i class="side-bub" aria-hidden="true"></i>
     <div class="sidebar-title">板块分类</div>
     <button class="side-item active" data-cat="all">🔥 全部动态</button>
     <button class="side-item" data-cat="bagua">🍉 闲聊</button>
@@ -7643,7 +7682,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     g.textContent=hi+'，'+nick+'。';
     if(gs){
       var n=0;try{n=posts.length}catch(e){}
-      gs.textContent='今天角落里有 '+n+' 条动态，进来坐坐。';
+      gs.textContent=n>0?('今天角落里有 '+n+' 条动态，进来坐坐。'):'进来坐坐，看看大家在聊什么。';
     }
   };
   window.ocGreet();
@@ -7714,13 +7753,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       sx = e.clientX; sl = el.scrollLeft; moved = 0; v = 0;
       lastX = e.clientX; lastT = performance.now();
       stopRaf();
-      try{ el.setPointerCapture(pid); }catch(err){}
     }, {passive:true});
     el.addEventListener('pointermove', function(e){
       if(!down || e.pointerId !== pid) return;
       var dx = e.clientX - sx;
       moved = Math.max(moved, Math.abs(dx));
       if(moved > 4 && !el.classList.contains('oc-drag')){
+        try{ el.setPointerCapture(pid); }catch(err){}
         el.classList.add('oc-drag');
         Array.prototype.forEach.call(el.querySelectorAll('.oc-rip'), function(x){ x.remove(); });
       }
@@ -7823,35 +7862,62 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   function its(box,sel){ return Array.prototype.slice.call(box.querySelectorAll(sel)); }
   function cur(box,sel){ return box.querySelector(sel+'.active') || its(box,sel)[0]; }
 
-  function lens(box,sel,bubSel){
+  function lens(box,sel,bubSel,opt){
     if(!box) return;
     var bub = box.querySelector(bubSel||'.nav-bub');
     if(!bub) return;
-    var st = null, near = null;
+    var st = null, near = null, V = false;
+    var wantV = !!(opt && opt.v);
 
+    // 纵向模式：只在容器是竖排（桌面侧栏）时启用；手机上侧栏是横向胶囊条，走原生横滑
+    function vertical(){
+      if(!wantV) return false;
+      try{ return getComputedStyle(box).flexDirection === 'column'; }catch(err){ return false; }
+    }
+    function tint(el){
+      if(!wantV) return;
+      var c = '';
+      try{ c = getComputedStyle(el).getPropertyValue('--cc').trim(); }catch(err){}
+      if(c) bub.style.setProperty('--bc','color-mix(in srgb,'+c+' 16%,#fff)');
+      else bub.style.removeProperty('--bc');
+    }
     function place(el){
       if(!el || !el.offsetWidth){ return; }
       bub.classList.add('on');
-      bub.style.left = el.offsetLeft+'px';
-      bub.style.width = el.offsetWidth+'px';
+      if(vertical()){
+        bub.style.top = el.offsetTop+'px';
+        bub.style.height = el.offsetHeight+'px';
+        bub.style.left = el.offsetLeft+'px';
+        bub.style.width = el.offsetWidth+'px';
+      }else{
+        bub.style.left = el.offsetLeft+'px';
+        bub.style.width = el.offsetWidth+'px';
+      }
+      tint(el);
     }
     box._place = function(){ place(cur(box,sel)); };
 
     box.addEventListener('pointerdown', function(e){
-      if(e.pointerType === 'touch') return;          // 触摸交给原生
-      // v3.5.1：容器内容溢出时，横向拖动要留给横滑逻辑（见 enableX），
-      // 否则用户永远看不到被裁掉的那几项。
-      if(box.scrollWidth > box.clientWidth + 4) return;
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      // 容器内容溢出时，横向拖动要留给横滑逻辑（见 enableX），否则会看不到被裁掉的项。
+      if(box.scrollWidth > box.clientWidth + 4 && !vertical()) return;
+      V = vertical();
+      // v3.5.4：触摸也接管（容器已设 touch-action:pan-y，横向手势会正常送达，纵向仍可滚页面）。
+      // 纵向侧栏不接管触摸，否则会和页面竖向滚动打架。
+      if(V && e.pointerType === 'touch') return;
       var t = e.target.closest(sel);
       if(!t) return;
-      st = { x:e.clientX, l:bub.offsetLeft, w:bub.offsetWidth, m:0, id:e.pointerId, lx:e.clientX, sx:0 };
+      st = V
+        ? { x:e.clientY, l:bub.offsetTop,  w:bub.offsetHeight, m:0, id:e.pointerId, lx:e.clientY, sx:0, tp:e.pointerType }
+        : { x:e.clientX, l:bub.offsetLeft, w:bub.offsetWidth,  m:0, id:e.pointerId, lx:e.clientX, sx:0, tp:e.pointerType };
       box.classList.add('dn');
     });
 
     box.addEventListener('pointermove', function(e){
       if(!st) return;
-      var dx = e.clientX - st.x;
-      if(!st.m && Math.abs(dx) > 4){
+      var pos = V ? e.clientY : e.clientX;
+      var dx = pos - st.x;
+      if(!st.m && Math.abs(dx) > (st.tp === 'touch' ? 6 : 4)){
         st.m = 1;
         box.classList.add('dragging');
         try{ box.setPointerCapture(st.id); }catch(err){}
@@ -7859,34 +7925,47 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       if(!st.m) return;
       var a = its(box,sel);
       if(!a.length) return;
-      var lo = a[0].offsetLeft;
-      var hi = a[a.length-1].offsetLeft + a[a.length-1].offsetWidth - st.w;
-      // 允许一点点“越界”，回弹感更好
-      var l = Math.max(lo-8, Math.min(hi+8, st.l+dx));
-      var c = l + st.w/2, best = null, bd = 1e9;
-      bub.style.left = l+'px';
-      a.forEach(function(i){
-        var d = Math.abs(i.offsetLeft + i.offsetWidth/2 - c);
-        if(d < bd){ bd = d; best = i; }
-      });
+      var lo, hi, l, c, best = null, bd = 1e9;
+      if(V){
+        lo = a[0].offsetTop;
+        hi = a[a.length-1].offsetTop + a[a.length-1].offsetHeight - st.w;
+        l = Math.max(lo-6, Math.min(hi+6, st.l+dx));
+        c = l + st.w/2;
+        bub.style.top = l+'px';
+        a.forEach(function(i){
+          var d = Math.abs(i.offsetTop + i.offsetHeight/2 - c);
+          if(d < bd){ bd = d; best = i; }
+        });
+      }else{
+        lo = a[0].offsetLeft;
+        hi = a[a.length-1].offsetLeft + a[a.length-1].offsetWidth - st.w;
+        l = Math.max(lo-8, Math.min(hi+8, st.l+dx));
+        c = l + st.w/2;
+        bub.style.left = l+'px';
+        a.forEach(function(i){
+          var d = Math.abs(i.offsetLeft + i.offsetWidth/2 - c);
+          if(d < bd){ bd = d; best = i; }
+        });
+      }
       if(best !== near){
         a.forEach(function(i){ i.classList.toggle('hot', i === best); });
         near = best;
+        tint(best);
+        // 每扫过一项给一下轻微触感（支持的设备上）
+        if(st.tp === 'touch' && navigator.vibrate){ try{ navigator.vibrate(6); }catch(err){} }
       }
-      // 拉伸：拖得越快越扁长，上限 1.38；松手后自动回落到参考稿的 1.1 / 1.2
-      var v = Math.min(.38, Math.abs(e.clientX - st.lx) * .028);
-      st.sx = st.sx ? st.sx + (1.06 + v - st.sx) * .45 : 1.06 + v;   // 带一点阻尼，不像跟随鼠标的硬拉伸
-      bub.style.setProperty('--sx', st.sx.toFixed(3));
-      st.lx = e.clientX;
+      var v = Math.min(.38, Math.abs(pos - st.lx) * .028);
+      st.sx = st.sx ? st.sx + (1.06 + v - st.sx) * .45 : 1.06 + v;
+      bub.style.setProperty(V ? '--sy' : '--sx', st.sx.toFixed(3));
+      st.lx = pos;
     });
 
     function end(pick){
       if(!st) return;
-      var moved = st.m, target = near;
-      // 松手先回到参考稿的静止拉伸量（1.1 / 1.2），再随 .dn 一起淡出，收得更有“弹性”
-      bub.style.setProperty('--sx','1.1');
+      var moved = st.m, target = near, vv = V;
+      bub.style.setProperty(vv ? '--sy' : '--sx', vv ? '1.12' : '1.1');
       box.classList.remove('dragging');
-      bub.style.setProperty('--sy','1.2');
+      if(!vv) bub.style.setProperty('--sy','1.2');
       window.setTimeout(function(){ box.classList.remove('dn'); }, 90);
       window.setTimeout(function(){
         bub.style.removeProperty('--sx'); bub.style.removeProperty('--sy');
@@ -7900,12 +7979,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     }
     box.addEventListener('pointerup', function(){ end(1); });
     box.addEventListener('pointercancel', function(){ end(0); });
+    box.addEventListener('lostpointercapture', function(e){ if(e.target === box && st && st.m) end(1); });
     box.addEventListener('click', function(e){
       requestAnimationFrame(function(){ place(cur(box,sel)); });
-      // v3.5.1：内容溢出的容器（如「我的」9 个选项卡），点边缘那几项时把选中项滚进视野，
-      // 否则会出现「选中了但看不到」。
       var on = e.target && e.target.closest ? e.target.closest(sel) : null;
-      if(on && box.scrollWidth > box.clientWidth + 4){
+      if(on && box.scrollWidth > box.clientWidth + 4 && !vertical()){
         var l = on.offsetLeft, w = on.offsetWidth, sl = box.scrollLeft, cw = box.clientWidth, to = null;
         if(l < sl) to = l - 8;
         else if(l + w > sl + cw) to = l + w - cw + 8;
@@ -7919,10 +7997,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   }
 
   function bindAll(){
-    [['.nav-menu','.nav-link','.nav-bub'],['.mobile-nav','button','.nav-bub'],['.tabs','.tab','.tab-bub']]
+    [['.nav-menu','.nav-link','.nav-bub'],['.mobile-nav','button','.nav-bub'],['.tabs','.tab','.tab-bub'],['.sidebar','.side-item','.side-bub',{v:1}]]
       .forEach(function(c){
         var b = document.querySelector(c[0]);
-        if(b){ b.classList.add('lg-lens'); lens(b, c[1], c[2]); }
+        if(b && !b._lensOn){ b._lensOn = 1; b.classList.add('lg-lens'); lens(b, c[1], c[2], c[3]); }
       });
   }
   bindAll();
@@ -7933,7 +8011,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   window.addEventListener('resize', function(){
     clearTimeout(rt);
     rt = setTimeout(function(){
-      ['.nav-menu','.mobile-nav','.tabs'].forEach(function(s){
+      ['.nav-menu','.mobile-nav','.tabs','.sidebar'].forEach(function(s){
         var b = document.querySelector(s);
         if(b && b._place) b._place();
       });
@@ -7943,7 +8021,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   // 页面切换后（tabs 可能刚变可见）补算
   document.addEventListener('click', function(){
     setTimeout(function(){
-      ['.nav-menu','.mobile-nav','.tabs'].forEach(function(s){
+      ['.nav-menu','.mobile-nav','.tabs','.sidebar'].forEach(function(s){
         var b = document.querySelector(s);
         if(b && b._place) b._place();
       });
