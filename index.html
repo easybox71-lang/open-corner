@@ -1596,7 +1596,7 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
   <button data-nav="my">📋<br>我的</button>
 </nav>
 
-<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息</span></footer>
+<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息 · build 3.5.4-drag</span></footer>
 <div class="badge-fx" id="badgeFx" aria-hidden="true"><span class="badge-img badge-fx-img"></span><div class="badge-fx-word">Open Corner</div></div>
 <div class="ot" id="ocTour" role="dialog" aria-modal="true" aria-label="新手教程">
   <div id="otBg"></div>
@@ -7903,7 +7903,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     }
     box._place = function(){ place(cur(box,sel)); };
 
-    box.addEventListener('pointerdown', function(e){
+    var TOUCHEV = ('ontouchstart' in window);
+    function onDown(e){
       if(e.pointerType === 'mouse' && e.button !== 0) return;
       // 容器内容溢出时，横向拖动要留给横滑逻辑（见 enableX），否则会看不到被裁掉的项。
       if(box.scrollWidth > box.clientWidth + 4 && !vertical()) return;
@@ -7917,9 +7918,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
         ? { x:e.clientY, l:bub.offsetTop,  w:bub.offsetHeight, m:0, id:e.pointerId, lx:e.clientY, sx:0, tp:e.pointerType }
         : { x:e.clientX, l:bub.offsetLeft, w:bub.offsetWidth,  m:0, id:e.pointerId, lx:e.clientX, sx:0, tp:e.pointerType };
       box.classList.add('dn');
-    });
+    }
+    box.addEventListener('pointerdown', function(e){ if(e.pointerType==='touch' && TOUCHEV) return; onDown(e); });
 
-    box.addEventListener('pointermove', function(e){
+    function onMove(e){
       if(!st) return;
       var pos = V ? e.clientY : e.clientX;
       var dx = pos - st.x;
@@ -7964,7 +7966,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       st.sx = st.sx ? st.sx + (1.06 + v - st.sx) * .45 : 1.06 + v;
       bub.style.setProperty(V ? '--sy' : '--sx', st.sx.toFixed(3));
       st.lx = pos;
-    });
+    }
+    box.addEventListener('pointermove', function(e){ if(e.pointerType==='touch' && TOUCHEV) return; onMove(e); });
 
     function end(pick){
       if(!st) return;
@@ -7983,8 +7986,23 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       }
       setTimeout(function(){ place(cur(box,sel)); }, 0);
     }
-    box.addEventListener('pointerup', function(){ end(1); });
-    box.addEventListener('pointercancel', function(){ end(0); });
+    box.addEventListener('pointerup', function(e){ if(e.pointerType==='touch' && TOUCHEV) return; end(1); });
+    box.addEventListener('pointercancel', function(e){ if(e.pointerType==='touch' && TOUCHEV) return; end(0); });
+    // 触摸事件通道：iOS/iPadOS Safari 上比 Pointer Events 稳，拖动时直接 preventDefault 防止页面跟着动、也避免松手后补发点击
+    function fake(ev){ var t = ev.touches[0] || ev.changedTouches[0];
+      return { pointerType:'touch', pointerId:-1, button:0, target:ev.target, clientX:t.clientX, clientY:t.clientY }; }
+    if(TOUCHEV){
+      box.addEventListener('touchstart', function(ev){ if(ev.touches.length>1){ end(0); return; } onDown(fake(ev)); }, {passive:true});
+      box.addEventListener('touchmove', function(ev){
+        if(!st) return; onMove(fake(ev));
+        if(st && st.m && ev.cancelable) ev.preventDefault();
+      }, {passive:false});
+      box.addEventListener('touchend', function(ev){
+        var m = st && st.m; end(1);
+        if(m && ev.cancelable) ev.preventDefault();
+      }, {passive:false});
+      box.addEventListener('touchcancel', function(){ end(0); }, {passive:true});
+    }
     box.addEventListener('lostpointercapture', function(e){ if(e.target === box && st && st.m) end(1); });
     box.addEventListener('click', function(e){
       requestAnimationFrame(function(){ place(cur(box,sel)); });
