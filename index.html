@@ -1434,6 +1434,12 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
 /* 激活项文字：旧版蓝渐变遗留的 color:#fff!important 会让浅色胶囊上的字发白，这里收回 */
 .sidebar .side-item.active,.sidebar .side-item.active:hover{color:var(--ink)!important;font-weight:600}
 
+/* iPad/iPhone Safari：长按会弹出放大镜/选中文字/图片菜单，把拖动手势吃掉。导航与标签区整体禁用 */
+.mobile-nav,.nav-menu,.tabs,.sidebar,.mobile-nav *,.nav-menu *,.tabs *{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.mobile-nav,.nav-menu,.tabs{touch-action:pan-y}
+.tabs.xs{touch-action:pan-x pan-y}
+
 /* 搜索框：外层是胶囊，里面的输入框不再叠第二层边框 */
 .search-wrap .search-input,.search-wrap .search-input:focus{
   border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;outline:0}
