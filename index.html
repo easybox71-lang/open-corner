@@ -6301,7 +6301,7 @@ async function loginFromGuest(){
   if(st){st.textContent='正在验证账号…';st.className='status';}
   try{
     var session=null;
-    var domains=[LOGIN_EMAIL_DOMAIN,'opencorner.forum.app','sm-forum.app'];
+    var domains=[...LOGIN_EMAIL_DOMAINS];
     var lastErr=null;
     for(var i=0;i<domains.length;i++){
       try{
