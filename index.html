@@ -1445,7 +1445,17 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
   border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;outline:0}
 .search-wrap:focus-within{border-color:var(--ac)!important;box-shadow:0 0 0 3px rgba(26,115,232,.14)}
 </style>
-</head>
+<style id="oc-v355">#otScroll{overflow:hidden!important;pointer-events:none!important}#ocTour{touch-action:none;overscroll-behavior:contain}</style><script id="oc-anon">document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('[data-anon]');if(!a)return;e.stopPropagation();e.preventDefault();try{toast('该用户为匿名发帖，无法查看主页',2600)}catch(x){}},true);</script><style id="oc-v355b">
+#bootSteps{border:1px solid rgba(255,255,255,.95);background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.5));backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 10px 34px rgba(66,133,244,.10),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.5)}
+#bootSteps li:nth-child(1){--c:#4285f4}#bootSteps li:nth-child(2){--c:#ea4335}#bootSteps li:nth-child(3){--c:#fbbc04}#bootSteps li:nth-child(4){--c:#34a853}#bootSteps li:nth-child(5){--c:#8b5cf6}
+#bootSteps .boot-step-icon{border:0;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1.5px rgba(160,170,190,.28),inset 0 1px 2px rgba(255,255,255,.9)}
+#bootSteps li.active .boot-step-icon{background:conic-gradient(#4285f4,#ea4335,#fbbc04,#34a853,#4285f4);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.6px),#000 calc(100% - 2.2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.6px),#000 calc(100% - 2.2px));box-shadow:none;animation:boot-spin .8s linear infinite}
+#bootSteps li.done .boot-step-icon{background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.96) 0,rgba(255,255,255,.4) 34%,rgba(255,255,255,0) 56%),var(--c);box-shadow:inset 0 -2px 3px rgba(0,0,0,.14),inset 0 1px 1px rgba(255,255,255,.9),0 0 0 1.5px rgba(255,255,255,.9),0 3px 9px color-mix(in srgb,var(--c) 50%,transparent);animation:boot-pop .42s cubic-bezier(.16,1,.3,1)}
+#bootSteps li.done .boot-step-icon:after{content:"";display:block;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;border-radius:1px;transform:translateY(-1px) rotate(45deg);font-size:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+#bootSteps li.fail .boot-step-icon{background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%),#ea4335;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 3px 9px rgba(234,67,53,.4)}
+#bootSteps li.done{color:#2b2f36}
+@keyframes boot-pop{0%{transform:scale(.4)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+</style></head>
 <body><script>document.documentElement.classList.add('preboot-done')</script><div class="oc-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><script>/* v3.0.1：本地存储键名已去掉旧校名。
    下面这张表是唯一还认识旧键名的地方，作用是把老访客的引导完成状态、
    昵称缓存、设备 uid 迁到新键上，迁完立即删掉旧键。删掉这段会让所有人
@@ -1596,7 +1606,7 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
   <button data-nav="my">📋<br>我的</button>
 </nav>
 
-<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息 · build 3.5.4-drag</span></footer>
+<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息 · build 3.5.5</span></footer>
 <div class="badge-fx" id="badgeFx" aria-hidden="true"><span class="badge-img badge-fx-img"></span><div class="badge-fx-word">Open Corner</div></div>
 <div class="ot" id="ocTour" role="dialog" aria-modal="true" aria-label="新手教程">
   <div id="otBg"></div>
@@ -2945,6 +2955,7 @@ function guardGuestClient(c){
           });
         };
       }
+      if(prop==='rpc'){ return function(name){ if(isGuest() && String(name).indexOf('get_')!==0){ return guestWriteStub(name); } return target.rpc.apply(target,arguments); }; }
       var val=target[prop];
       return typeof val==='function' ? val.bind(target) : val;
     }
@@ -3304,6 +3315,8 @@ function avatarFor(id){return allProfiles.find(p=>p.id===id)?.avatar||'😀'}
 // 头像既支持 emoji 也支持上传的图片 URL/base64 —— 统一从这里出 HTML
 function avatarInner(av){if(av&&/^data:image\//.test(av))return `<img src="${av}" alt="" loading="lazy" decoding="async">`;return esc((av&&!/^(https?:|data:|blob:)/.test(av))?av:'😀')}
 function profileFor(id){return allProfiles.find(p=>p.id===id)||null}
+var ANON_AV=['😀','😎','🥳','🤓','😜','🤗','😏','🥰','🤠'];
+function anonAv(k){var h=0,x=String(k||'');for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))>>>0;return ANON_AV[h%ANON_AV.length];}
 function displayName(id,anonymous=false){if(anonymous)return '匿名用户';return profileFor(id)?.nickname||'路过的人';}
 // —— v2.5.0：资料展示统一出口 ——
 // 本人：用 currentProfile 的私有字段 + 公开开关现算，不再依赖 allProfiles 缓存或生成列是否已回填，
@@ -4460,6 +4473,7 @@ function bindUserMaskTouch(um){
 }
 function closeUser(){$('userModal').classList.add('hide');unlockScroll()}
 async function saveProfile(){
+  if(isGuest()){guestBlock('修改资料');return}
   // 惩罚期内禁止修改个人资料（scope=all 的限制惩罚）
   const pb=punishBlockText('profile');if(pb){toast(pb);return}
   const n=$('nickInput').value.trim();if(!n){$('nickStatus').textContent='⚠️ 昵称不能为空';$('nickStatus').className='status err';return}
@@ -4549,6 +4563,7 @@ function renderReportReasons(){
   box.innerHTML=REPORT_REASONS.map(r=>`<button type="button" class="report-reason" data-reason="${r.v}" data-label="${esc(r.l)}">${r.l}</button>`).join('');
 }
 function openReport(type,id){
+  if(isGuest()){guestBlock('举报');return}
   reportTarget={type,id};
   renderReportReasons();
   document.querySelectorAll('.report-reason').forEach(x=>x.classList.remove('selected'));
@@ -4575,6 +4590,7 @@ async function submitReport(){
 // —— 编辑帖子 ——
 function findPostAnywhere(id){return posts.find(p=>p.id===id)||adminPosts.find(p=>p.id===id)||hiddenPosts.find(p=>p.id===id)||myPosts.find(p=>p.id===id)||myParentPosts[id]||null}
 function openEditPost(id){
+  if(isGuest()){guestBlock('修改');return}
   const p=findPostAnywhere(id);
   if(!p){toast('找不到该帖子');return}
   editingPost={id:p.id,images:[...(p.images||[])],thumbs:p.thumbs?[...p.thumbs]:(p.images||[]).map(()=>null)};
@@ -5612,12 +5628,12 @@ function followLabel(uid){
   return f?'✅ 已关注':'➕ 关注';
 }
 function postHtml(p){
-  const st=postStats(p.id),liked=isLiked(p.id),fav=isFav(p.id),me=p.author_id===currentUser?.id,prof=profileFor(p.author_id),name=displayName(p.author_id,p.anonymous),av=prof?.avatar||'😀',admin=!!p.is_admin,canManage=me||isAdmin();
-  const authorAttr=p.anonymous?'':`data-author="${p.author_id}"`;
-  const socialBtns=me?'':`<button class="action" data-act="follow" data-uid="${p.author_id}">${followLabel(p.author_id)}</button><button class="action" data-act="dm" data-uid="${p.author_id}">💬 私信</button>`;
+  const st=postStats(p.id),liked=isLiked(p.id),fav=isFav(p.id),me=p.author_id===currentUser?.id,prof=profileFor(p.author_id),name=displayName(p.author_id,p.anonymous),av=p.anonymous?anonAv(p.id):(prof?.avatar||'😀'),admin=!!p.is_admin&&!p.anonymous,canManage=me||isAdmin();
+  const authorAttr=p.anonymous?'data-anon="1"':`data-author="${p.author_id}"`;
+  const socialBtns=(me||isGuest())?'':`<button class="action" data-act="follow" data-uid="${p.author_id}">${followLabel(p.author_id)}</button><button class="action" data-act="dm" data-uid="${p.author_id}">💬 私信</button>`;
   return `<article class="card post-card ${p.is_admin||p.is_pinned?'pinned':''}" data-id="${p.id}">
     <div class="post-head"><div class="avatar" ${authorAttr}>${avatarInner(av)}</div><div style="min-width:0;flex:1"><div class="post-user" ${authorAttr}><span class="post-name">${esc(name)}</span>${admin?'<span class="admin-badge">管理员</span>':''}${p.anonymous?'':realInfoHtml(p.author_id)+metaChipsHtml(p.author_id)}${punishBadgeHtml(p.author_id)}</div>${timeHtml(p.created_at)}</div></div>
-    <div class="post-meta"><span class="tag ${catInfo(p.category).cls}">${catLabel(p.category)}</span>${p.is_admin?'<span class="pin">👑 管理员发布</span>':''}${p.is_pinned?'<span class="pin pin-top">📌 置顶</span>':''}${p.is_hidden?'<span class="hidden-badge">🚫 已隐藏</span>':''}</div>
+    <div class="post-meta"><span class="tag ${catInfo(p.category).cls}">${catLabel(p.category)}</span>${(p.is_admin&&!p.anonymous)?'<span class="pin">👑 管理员发布</span>':''}${p.is_pinned?'<span class="pin pin-top">📌 置顶</span>':''}${p.is_hidden?'<span class="hidden-badge">🚫 已隐藏</span>':''}</div>
     <div class="post-content preview">${esc(clean(p.content))}</div>
     ${(()=>{const n=(p.images&&p.images.length)||(p.thumbs&&p.thumbs.length)||p.media_count||0;return n>0?`<div class="media-badge">📷 含 ${n} 张图片/视频，点开查看</div>`:''})()}
     <div class="post-open-hint">点击查看完整内容、评论与互动数据 →</div>
@@ -5639,7 +5655,7 @@ function replyPrefix(c){
   if(!c.reply_to)return '';
   const parent=comments.find(x=>x.id===c.reply_to);
   if(!parent)return '';
-  const paAttr=parent.anonymous?'':`data-author="${parent.author_id}"`;
+  const paAttr=parent.anonymous?'data-anon="1"':`data-author="${parent.author_id}"`;
   return `<span class="reply-prefix">回复 <strong ${paAttr}>${esc(clean(displayName(parent.author_id,!!parent.anonymous)))}</strong>：</span>`;
 }
 // v2.0.5：评论媒体渲染——有原图用原图，否则用缩略图（缺原图时点击后由 upgradeCommentMedia 补）
@@ -5675,7 +5691,7 @@ async function upgradeCommentMedia(postId){
     if(detailOpen&&detailPostId===postId)renderDetailComments(postId,false);
   }catch(e){}
 }
-function commentHtml(c){const prof=profileFor(c.author_id),name=displayName(c.author_id,!!c.anonymous),av=prof?.avatar||'😀';const aAttr=c.anonymous?'':`data-author="${c.author_id}"`;const rp=replyPrefix(c);const replyBtn=c.author_id!==currentUser?.id?`<button class="comment-reply" data-act="reply" data-cid="${c.id}" data-uid="${c.author_id}">回复</button>`:'';return `<div class="comment" data-cid="${c.id}"><div class="comment-avatar" ${aAttr}>${avatarInner(av)}</div><div class="comment-body"><div class="comment-head"><strong ${aAttr}>${esc(name)}</strong>${c.is_admin?'<span class="admin-badge">管理员</span>':''}${punishBadgeHtml(c.author_id)}${c.is_pinned?'<span class="pin pin-top" style="font-size:11px">📌 置顶</span>':''}${timeHtml(c.created_at,'comment-time')}<span class="comment-actions">${replyBtn}${c.author_id!==currentUser?.id?`<button class="comment-del" data-act="report" data-ctype="comment" data-cid="${c.id}">举报</button>`:''}${isAdmin()&&!c._tmp?`<button class="comment-del" data-act="${c.is_pinned?'unpincomment':'pincomment'}" data-cid="${c.id}">${c.is_pinned?'取消置顶':'📌 置顶'}</button>`:''}${canDeleteComment(c)?`<button class="comment-del" data-act="delcomment" data-cid="${c.id}">删除</button>`:''}</span></div><div class="comment-text">${rp}${esc(clean(c.content))}</div>${commentMediaHtml(c)}</div></div>`}
+function commentHtml(c){const prof=profileFor(c.author_id),name=displayName(c.author_id,!!c.anonymous),av=c.anonymous?anonAv(c.id):(prof?.avatar||'😀');const aAttr=c.anonymous?'data-anon="1"':`data-author="${c.author_id}"`;const rp=replyPrefix(c);const replyBtn=c.author_id!==currentUser?.id?`<button class="comment-reply" data-act="reply" data-cid="${c.id}" data-uid="${c.author_id}">回复</button>`:'';return `<div class="comment" data-cid="${c.id}"><div class="comment-avatar" ${aAttr}>${avatarInner(av)}</div><div class="comment-body"><div class="comment-head"><strong ${aAttr}>${esc(name)}</strong>${c.is_admin?'<span class="admin-badge">管理员</span>':''}${punishBadgeHtml(c.author_id)}${c.is_pinned?'<span class="pin pin-top" style="font-size:11px">📌 置顶</span>':''}${timeHtml(c.created_at,'comment-time')}<span class="comment-actions">${replyBtn}${c.author_id!==currentUser?.id?`<button class="comment-del" data-act="report" data-ctype="comment" data-cid="${c.id}">举报</button>`:''}${isAdmin()&&!c._tmp?`<button class="comment-del" data-act="${c.is_pinned?'unpincomment':'pincomment'}" data-cid="${c.id}">${c.is_pinned?'取消置顶':'📌 置顶'}</button>`:''}${canDeleteComment(c)?`<button class="comment-del" data-act="delcomment" data-cid="${c.id}">删除</button>`:''}</span></div><div class="comment-text">${rp}${esc(clean(c.content))}</div>${commentMediaHtml(c)}</div></div>`}
 function startReply(cid,uid){
   const c=comments.find(x=>x.id===cid);if(!c||!detailOpen)return;
   pendingReply={postId:detailPostId,commentId:cid,toUid:uid,toName:displayName(uid,!!c.anonymous)};
@@ -5797,11 +5813,11 @@ function closePostDetail(){
   closePostDetail._t=setTimeout(fin,250);
 }
 function renderDetail(p){
-  const st=postStats(p.id),liked=isLiked(p.id),fav=isFav(p.id),me=p.author_id===currentUser?.id,prof=profileFor(p.author_id),name=displayName(p.author_id,p.anonymous),av=prof?.avatar||'😀',admin=!!p.is_admin,canManage=me||isAdmin();
-  const authorAttr=p.anonymous?'':`data-author="${p.author_id}"`;
+  const st=postStats(p.id),liked=isLiked(p.id),fav=isFav(p.id),me=p.author_id===currentUser?.id,prof=profileFor(p.author_id),name=displayName(p.author_id,p.anonymous),av=p.anonymous?anonAv(p.id):(prof?.avatar||'😀'),admin=!!p.is_admin&&!p.anonymous,canManage=me||isAdmin();
+  const authorAttr=p.anonymous?'data-anon="1"':`data-author="${p.author_id}"`;
   $('detailBody').innerHTML=`<div class="card detail-post">
     <div class="post-head"><div class="avatar" ${authorAttr}>${avatarInner(av)}</div><div style="min-width:0;flex:1"><div class="post-user" ${authorAttr}><span class="post-name">${esc(name)}</span>${admin?'<span class="admin-badge">管理员</span>':''}${p.anonymous?'':realInfoHtml(p.author_id)+metaChipsHtml(p.author_id)}${punishBadgeHtml(p.author_id)}</div>${timeHtml(p.created_at)}</div></div>
-    <div class="post-meta"><span class="tag ${catInfo(p.category).cls}">${catLabel(p.category)}</span>${p.is_admin?'<span class="pin">👑 管理员发布</span>':''}${p.is_pinned?'<span class="pin pin-top">📌 置顶</span>':''}${p.is_hidden?'<span class="hidden-badge">🚫 已隐藏</span>':''}</div>
+    <div class="post-meta"><span class="tag ${catInfo(p.category).cls}">${catLabel(p.category)}</span>${(p.is_admin&&!p.anonymous)?'<span class="pin">👑 管理员发布</span>':''}${p.is_pinned?'<span class="pin pin-top">📌 置顶</span>':''}${p.is_hidden?'<span class="hidden-badge">🚫 已隐藏</span>':''}</div>
     <div class="post-content">${esc(clean(p.content))}</div>
     ${mediaGrid(p.images,{},p.thumbs)}
     <div class="actions">
@@ -6285,7 +6301,7 @@ async function loginFromGuest(){
   if(st){st.textContent='正在验证账号…';st.className='status';}
   try{
     var session=null;
-    var domains=[...LOGIN_EMAIL_DOMAINS];
+    var domains=[LOGIN_EMAIL_DOMAIN,'opencorner.forum.app','sm-forum.app'];
     var lastErr=null;
     for(var i=0;i<domains.length;i++){
       try{
@@ -6401,7 +6417,7 @@ async function renderUserProfile(uid,prof){
   bindUhStats(uid,prof);
   const me=uid===currentUser?.id;
   const following=followingSet.has(uid);
-  $('uhActions').innerHTML=me?'':`<button class="mini" data-uhact="dm" data-uid="${uid}">✉️ 私信</button><button class="mini ${following?'':'primary'}" data-uhact="follow" data-uid="${uid}">${followLabel(uid)}</button><button class="mini" data-uhact="report" data-uid="${uid}">🚨 举报</button>`;
+  $('uhActions').innerHTML=(me||isGuest())?'':`<button class="mini" data-uhact="dm" data-uid="${uid}">✉️ 私信</button><button class="mini ${following?'':'primary'}" data-uhact="follow" data-uid="${uid}">${followLabel(uid)}</button><button class="mini" data-uhact="report" data-uid="${uid}">🚨 举报</button>`;
   $('uhActions').querySelectorAll('[data-uhact]').forEach(b=>b.onclick=()=>{const a=b.dataset.uhact;if(a==='follow')toggleFollow(uid);else if(a==='dm')startDM(uid);else if(a==='report')openReport('user',uid);});
   // 本地缓存优先：重复访问 TA 的主页时动态秒出，后台再对齐
   const uhCached=readUhCache(uid);
@@ -6433,7 +6449,7 @@ function userRowHtml(uid,mode){
   else if(mode==='mine-followers')label=mutual?'🤝 互关':(iFollow?'✅ 已关注':'➕ 关注');
   else label=followLabel(uid);
   const primary=(mode==='other')?(iFollow?'':'primary'):(mutual?'':'primary');
-  return `<div class="follow-row" data-uid="${uid}"><div class="avatar" data-author="${uid}">${avatarInner(p.avatar||'😀')}</div><div class="follow-info" data-author="${uid}"><div class="follow-name">${esc(clean(p.nickname||'路过的人'))}${punishBadgeHtml(uid)}</div><div class="follow-sub">${esc(clean(p.real_name_display||''))}</div></div><button class="mini ${primary}" data-follow="${uid}">${label}</button></div>`;
+  return `<div class="follow-row" data-uid="${uid}"><div class="avatar" data-author="${uid}">${avatarInner(p.avatar||'😀')}</div><div class="follow-info" data-author="${uid}"><div class="follow-name">${esc(clean(p.nickname||'路过的人'))}${punishBadgeHtml(uid)}</div><div class="follow-sub">${esc(clean(p.real_name_display||''))}</div></div>${isGuest()?'':`<button class="mini ${primary}" data-follow="${uid}">${label}</button>`}</div>`;
 }
 // ---- 通知 ----
 let notifBusy=false;
@@ -6574,6 +6590,7 @@ async function ensureConversation(otherId){
   if(error)throw error;return data;
 }
 async function startDM(otherId){
+  if(isGuest()){guestBlock('私信');return}
   try{
     openDMPanel(); // 先秒开面板，再在后台确保会话存在
     const c=await ensureConversation(otherId);
@@ -7308,6 +7325,7 @@ const ocTour=(function(){
      滚动总高缓存（只在 resize/打开时量）。 */
   var elScroll=$('otScroll'),elBar=$('otBar'),elHint=$('otHint'),elBg=$('otBg');
   var tsMax=1,lastBar=-1,lastHint=-1,lastMidx=-1,lastI0=-1,NRf=0;
+  var tIdx=0,pagedP=0;
   var bgA=document.createElement('i'),bgB=document.createElement('i');
   bgA.style.background='rgb('+stops[0][1].join(',')+')';bgA.style.opacity='1';
   bgB.style.background='rgb('+stops[1][1].join(',')+')';bgB.style.opacity='0';
@@ -7319,7 +7337,7 @@ const ocTour=(function(){
   function frame(){
     var ts=elScroll;
     var max=tsMax;
-    var p=max>0?clamp(ts.scrollTop/max):0;
+    var p=pagedP;
     /* v3.5.2 降低灵敏度：猛甩一下时不再「啪」地连跳几章。
        滚动距离也放大了（960vh，每章约 1.6 屏），配合这里的「每秒最多推进 .30」——
        一章（1/6≈.167）最快也要 .56 秒才跨得过去，一次甩到底也会逐章播完（约 3.3 秒），不会瞬切。 */
@@ -7436,6 +7454,7 @@ const ocTour=(function(){
     if(built)size();
     $('otScroll').scrollTop=0;
     measure();
+    tIdx=0;pagedP=0;
     cur=0;t0=performance.now();
     root.classList.add('o');
     document.documentElement.classList.add('ot-open');
@@ -7468,13 +7487,56 @@ const ocTour=(function(){
   $('otText').addEventListener('click',function(e){
     if(e.target.closest('[data-go]'))closeTour();
   });
+  /* v3.5.5：整章翻页。原来是「原生滚动 + 限速追赶」：手指一甩就带惯性冲到底/冲回头，
+     限速只是把『瞬切』变成『连播』，并不能让一次手势只走一章。
+     现在滚动条不再决定进度，进度直接来自「当前章节」：
+       · 一次手势（一次触摸滑动 / 一轮滚轮或触控板）= 只走一章，无论甩多猛；
+       · 触控板惯性尾巴不会再触发下一章——要等一小段静止后的新手势才算数；
+       · 滑动距离超过约 38px 就翻，轻轻一划也有响应；
+       · 键盘 ↑↓ / PageUp/PageDown / 空格 同样一次一章。 */
+  function tgtP(i){return i<=0?0:(i+.5)/N}
+  function goIdx(i){i=Math.max(0,Math.min(N-1,i));if(i===tIdx)return false;tIdx=i;pagedP=tgtP(i);return true}
+  function stepBy(d){return goIdx(tIdx+d)}
+  var wAcc=0,wLast=0,wNeedQuiet=false,wHard=0;
+  root.addEventListener('wheel',function(e){
+    if(!root.classList.contains('o'))return;
+    e.preventDefault();
+    var now=performance.now();
+    var dy=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?400:1);
+    var gap=now-wLast;wLast=now;
+    if(gap>600)wAcc=0;
+    if(gap>150)wNeedQuiet=false;
+    if(now<(window.__wCool||0))return;
+    if(wNeedQuiet&&now<wHard)return;
+    wNeedQuiet=false;
+    wAcc+=dy;
+    if(Math.abs(wAcc)>=48){
+      stepBy(wAcc>0?1:-1);
+      wAcc=0;wNeedQuiet=true;wHard=now+2600;window.__wCool=now+700;
+    }
+  },{passive:false});
+  var ty0=null,tfired=false;
+  root.addEventListener('touchstart',function(e){
+    if(!root.classList.contains('o')||e.touches.length!==1){ty0=null;return}
+    ty0=e.touches[0].clientY;tfired=false;
+  },{passive:true});
+  root.addEventListener('touchmove',function(e){
+    if(ty0===null||!root.classList.contains('o'))return;
+    if(e.cancelable)e.preventDefault();
+    var dy=e.touches[0].clientY-ty0;
+    if(!tfired&&Math.abs(dy)>38){tfired=true;stepBy(dy<0?1:-1)}
+  },{passive:false});
+  root.addEventListener('touchend',function(){ty0=null},{passive:true});
+  root.addEventListener('touchcancel',function(){ty0=null},{passive:true});
   $('otDots').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
-    var ts=$('otScroll'),max=ts.scrollHeight-ts.clientHeight;
-    ts.scrollTo({top:(+b.dataset.i+.5)/N*max,behavior:'smooth'});
+    goIdx(+b.dataset.i);
   });
   window.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&root.classList.contains('o'))closeTour();
+    if(!root.classList.contains('o'))return;
+    if(e.key==='Escape'){closeTour();return}
+    if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();stepBy(1)}
+    else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();stepBy(-1)}
   });
   return{
     open:openTour,
@@ -7876,7 +7938,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
         d.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;background:rgba(0,0,0,.78);color:#4f4;font:12px/1.3 monospace;padding:4px 7px;border-radius:6px;pointer-events:none;max-width:90vw';
         document.body.appendChild(d); d._c = {}; }
       d._c[k] = (d._c[k]||0) + 1;
-      d.textContent = 'build 3.5.4-drag  ' + Object.keys(d._c).map(function(x){ return x+':'+d._c[x]; }).join(' ');
+      d.textContent = 'build 3.5.5  ' + Object.keys(d._c).map(function(x){ return x+':'+d._c[x]; }).join(' ');
     }catch(err){}
   }
   function lens(box,sel,bubSel,opt){
@@ -8035,6 +8097,80 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
         }
       }
     });
+    // 溢出行：长按 240ms 拾起气泡再拖；靠近左右边缘自动滚动；快速滑动仍是原生滚动。
+    if(TOUCHEV && !wantV){
+      var lp = null, raf2 = 0;
+      var over = function(){ return box.scrollWidth > box.clientWidth + 4; };
+      var tickLP = function(){
+        if(!lp || !lp.on) return;
+        var r = box.getBoundingClientRect(), a = its(box,sel), edge = 56, ds = 0;
+        if(lp.cx < r.left + edge) ds = -Math.ceil((r.left + edge - lp.cx) / edge * 14);
+        else if(lp.cx > r.right - edge) ds = Math.ceil((lp.cx - (r.right - edge)) / edge * 14);
+        if(ds) box.scrollLeft = box.scrollLeft + ds;
+        var w = lp.w, lo = a[0].offsetLeft, hi = a[a.length-1].offsetLeft + a[a.length-1].offsetWidth - w;
+        var l = Math.max(lo-8, Math.min(hi+8, lp.cx - r.left + box.scrollLeft - w/2));
+        bub.style.left = l + 'px';
+        var c = l + w/2, best = null, bd = 1e9;
+        a.forEach(function(i){ var d = Math.abs(i.offsetLeft + i.offsetWidth/2 - c); if(d < bd){ bd = d; best = i; } });
+        if(best !== lp.near){
+          a.forEach(function(i){ i.classList.toggle('hot', i === best); });
+          lp.near = best;
+          if(navigator.vibrate){ try{ navigator.vibrate(6); }catch(err){} }
+        }
+        var v = Math.min(.38, Math.abs(lp.cx - lp.lx) * .028);
+        lp.sx = lp.sx ? lp.sx + (1.1 + v - lp.sx) * .45 : 1.1 + v;
+        bub.style.setProperty('--sx', lp.sx.toFixed(3)); lp.lx = lp.cx;
+        raf2 = requestAnimationFrame(tickLP);
+      };
+      var endLP = function(pick){
+        if(!lp) return;
+        clearTimeout(lp.tm);
+        var L = lp; lp = null;
+        if(!L.on) return;
+        cancelAnimationFrame(raf2);
+        box.classList.remove('dragging');
+        bub.style.setProperty('--sx','1.1'); bub.style.setProperty('--sy','1.2');
+        window.setTimeout(function(){ box.classList.remove('dn'); }, 90);
+        window.setTimeout(function(){ bub.style.removeProperty('--sx'); bub.style.removeProperty('--sy'); }, 460);
+        its(box,sel).forEach(function(i){ i.classList.remove('hot'); });
+        dbg('lp-release');
+        if(pick && L.near && L.near !== cur(box,sel)) L.near.click();
+        setTimeout(function(){ place(cur(box,sel)); }, 0);
+      };
+      box.addEventListener('touchstart', function(ev){
+        if(ev.touches.length > 1){ endLP(0); return; }
+        if(!over()) return;
+        var tg = ev.target && ev.target.closest ? ev.target.closest(sel) : null;
+        if(!tg) return;
+        var t0 = ev.touches[0];
+        lp = { x:t0.clientX, y:t0.clientY, cx:t0.clientX, lx:t0.clientX, on:false, near:tg, w:tg.offsetWidth, sx:0 };
+        lp.tm = setTimeout(function(){
+          if(!lp) return;
+          lp.on = true; dbg('lp-arm');
+          box.classList.add('dn','dragging');
+          place(tg); bub.style.setProperty('--sx','1.12');
+          tg.classList.add('hot');
+          if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(err){} }
+          raf2 = requestAnimationFrame(tickLP);
+        }, 240);
+      }, {passive:true});
+      box.addEventListener('touchmove', function(ev){
+        if(!lp) return;
+        var t0 = ev.touches[0];
+        if(!lp.on){
+          if(Math.abs(t0.clientX - lp.x) > 8 || Math.abs(t0.clientY - lp.y) > 8){ clearTimeout(lp.tm); lp = null; }
+          return;
+        }
+        lp.cx = t0.clientX;
+        if(ev.cancelable) ev.preventDefault();
+      }, {passive:false});
+      box.addEventListener('touchend', function(ev){
+        var on = lp && lp.on; endLP(1);
+        if(on && ev.cancelable) ev.preventDefault();
+      }, {passive:false});
+      box.addEventListener('touchcancel', function(){ endLP(0); }, {passive:true});
+      box.addEventListener('contextmenu', function(ev){ if(lp) ev.preventDefault(); });
+    }
     place(cur(box,sel));
   }
 
