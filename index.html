@@ -506,6 +506,12 @@ textarea::placeholder{color:#a8a49a}
 .admin-report-target{font-size:13px;color:var(--sub);background:#f6f8fc;border-radius:9px;padding:9px 11px;margin-bottom:7px;word-break:break-word}
 .admin-report-detail{font-size:12px;color:var(--muted);margin-bottom:8px}
 .admin-report-acts{display:flex;gap:6px;flex-wrap:wrap}
+.admin-link{color:#2563eb;text-decoration:none;cursor:pointer;border-bottom:1px dashed rgba(37,99,235,.45)}
+.admin-link:hover{color:#1d4ed8;border-bottom-style:solid}
+.admin-target-link{color:#2563eb;cursor:pointer;border-bottom:1px dashed rgba(37,99,235,.45)}
+.admin-target-link:hover{color:#2563eb;border-bottom-style:solid}
+.comment.admin-comment-focus{background:rgba(245,158,11,.12);border-radius:8px;transition:background .4s}
+
 @media(max-width:640px){
   .report-reasons{grid-template-columns:1fr}
   .admin-row{flex-wrap:wrap}
@@ -1455,32 +1461,7 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
 #bootSteps li.fail .boot-step-icon{background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%),#ea4335;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 3px 9px rgba(234,67,53,.4)}
 #bootSteps li.done{color:#2b2f36}
 @keyframes boot-pop{0%{transform:scale(.4)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
-</style><style id="oc-v356">
-.opt-chips,.admin-tabs{position:relative}
-.opt-chips .opt-chip,.admin-tabs .admin-tab{position:relative;z-index:1}
-.oc-bub{position:absolute;left:0;width:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(120deg,#4285f4,#1557b0);box-shadow:0 5px 14px rgba(26,115,232,.26);pointer-events:none;opacity:0;z-index:0;transform:scale(var(--sx,1),var(--sy,1));transition:left .6s var(--sp2,cubic-bezier(.34,1.4,.64,1)),width .6s var(--sp2,cubic-bezier(.34,1.4,.64,1)),transform .5s var(--sp2,cubic-bezier(.34,1.4,.64,1)),background .3s,box-shadow .3s}
-.oc-bub.on{opacity:1}
-.opt-chips .oc-bub{top:2px;bottom:4px}
-.admin-tabs .oc-bub{border-radius:9px;top:10px;bottom:10px}
-.opt-chips:has(.oc-bub.on) .opt-chip.selected,.admin-tabs:has(.oc-bub.on) .admin-tab.active{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#fff}
-.opt-chips.dragging .oc-bub,.admin-tabs.dragging .oc-bub{transition:transform .35s var(--sp2,ease),background .3s,box-shadow .3s}
-.opt-chips.dn .oc-bub,.admin-tabs.dn .oc-bub{--sy:1.2;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.1);backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.1);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.62),inset 0 3px 8px rgba(255,255,255,.55),inset 5px 0 9px -3px rgba(66,133,244,.45),inset -5px 0 9px -3px rgba(234,67,53,.40),0 0 0 1px rgba(0,0,0,.10),0 12px 30px rgba(40,70,140,.18)!important}
-.opt-chips .hot,.admin-tabs .hot{color:var(--ac,#1a73e8)!important}
-.opt-chips.dragging .opt-chip.selected:not(.hot),.admin-tabs.dragging .admin-tab.active:not(.hot){color:var(--sub,#5f6368)!important}
-.opt-chips{touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.admin-tabs{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.opt-chip,.admin-tab{-webkit-touch-callout:none}
-.opt-chips .opt-chip{padding:6px 11px}
-.profile-toggle.switch{font-size:13px;font-weight:500;color:var(--sub);gap:10px}
-.profile-toggle.switch .txt{color:var(--sub)!important}
-.switch{touch-action:pan-y}
-.switch.dn .track:before{transform:translateX(var(--kx,0px)) scale(1.28,1.16)!important;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(2px) saturate(1.8);backdrop-filter:blur(2px) saturate(1.8);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.78),inset 0 3px 8px rgba(255,255,255,.55),inset 4px 0 8px -2px rgba(66,133,244,.40),inset -4px 0 8px -2px rgba(234,67,53,.35),0 0 0 1px rgba(0,0,0,.14),0 8px 22px rgba(0,0,0,.20)}
-.switch.dg .track:before{transition:transform .06s linear,background .3s,box-shadow .3s}
-.switch.dn.pv .track{background:#34a853!important}
-.switch.dn:not(.pv) .track{background:rgba(120,120,128,.30)!important}
-</style><style id="oc-v356b">.opt-chips:has(.oc-bub.on) .opt-chip:not(.selected){background:rgba(255,255,255,.35)}.admin-tabs:has(.oc-bub.on) .admin-tab:not(.active){background:transparent;border-color:transparent}.admin-tabs:has(.oc-bub.on) .admin-tab:not(.active):hover{border-color:rgba(26,115,232,.3)}.opt-chips:has(.oc-bub.on) .opt-chip{background-clip:padding-box}</style><style id="oc-v356c">.opt-chips{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;padding:2px 2px 4px;margin:-2px -2px 10px;gap:3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.opt-chips::-webkit-scrollbar{display:none}.opt-chips .opt-chip{flex:0 0 auto;white-space:nowrap;padding:6px 6.5px;font-size:12px}</style></head>
+</style></head>
 <body><script>document.documentElement.classList.add('preboot-done')</script><div class="oc-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><script>/* v3.0.1：本地存储键名已去掉旧校名。
    下面这张表是唯一还认识旧键名的地方，作用是把老访客的引导完成状态、
    昵称缓存、设备 uid 迁到新键上，迁完立即删掉旧键。删掉这段会让所有人
@@ -1631,7 +1612,7 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
   <button data-nav="my">📋<br>我的</button>
 </nav>
 
-<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息 · build 3.5.6</span></footer>
+<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息 · build 3.5.5</span></footer>
 <div class="badge-fx" id="badgeFx" aria-hidden="true"><span class="badge-img badge-fx-img"></span><div class="badge-fx-word">Open Corner</div></div>
 <div class="ot" id="ocTour" role="dialog" aria-modal="true" aria-label="新手教程">
   <div id="otBg"></div>
@@ -1737,7 +1718,7 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
         <input type="text" id="schoolInput" maxlength="30" placeholder="选填，例如：XX大学（不填就不显示）">
       </div>
     </div>
-    <label class="profile-toggle switch"><input type="checkbox" id="showFollows" checked><span class="track"></span><span class="txt">在个人主页展示我的关注 / 粉丝列表</span></label>
+    <label class="profile-toggle"><input type="checkbox" id="showFollows" checked> 在个人主页展示我的关注 / 粉丝列表</label>
     <div class="tip" style="margin-top:8px">个人信息只有你自己填的内容。没打开「对外展示」的项，别人看不到，也不会出现在帖子里。</div>
     <div class="edit-quota" id="editQuotaLine"></div>
    </div>
@@ -4878,30 +4859,34 @@ function renderAdminReports(){
   if(!unified.length)return `<div class="admin-section-title">🚨 举报管理</div><div class="empty"><span class="emoji">✅</span>当前没有任何举报</div>`;
   const rows=unified.map(r=>{
     const handled=r.status==='handled';
-    const reporter=profileFor(r.reporter_id)?.nickname||'匿名用户';
+    // 举报人：可点击查看主页（若是自己 → 个人页面）
+    const reporterName=profileFor(r.reporter_id)?.nickname||'匿名用户';
+    const reporterHtml=r.reporter_id
+      ? `<a class="admin-link" href="javascript:void(0)" data-aact="viewuser" data-uid="${esc(r.reporter_id)}" title="查看举报人主页">${esc(reporterName)}</a>`
+      : esc(reporterName);
     // 被举报用户当前是否有生效惩罚（仅供行内状态展示；修改/解除统一去「惩罚管理」tab）
     const activePun=uid=>adminPunishments.find(x=>x.user_id===uid&&x.active&&(!x.ends_at||new Date(x.ends_at).getTime()>Date.now()));
-    let targetLine='',acts='';
+    let targetLine='',acts='',targetHtml='';
     if(r._k==='dm'){
       const reported=profileFor(r.reported_id)?.nickname||'未知用户';
       const pun=activePun(r.reported_id);
-      targetLine=`被举报用户（私信）：<b>${esc(reported)}</b>${punishBadgeHtml(r.reported_id)}${pun?`<span class="punish-row-scope ${pun.scope}">${pun.scope==='dm'?'禁言中':'限制中'}</span>`:''}`;
+      targetHtml=`被举报用户（私信）：<a class="admin-link admin-target-link" href="javascript:void(0)" data-aact="viewuser" data-uid="${esc(r.reported_id||'')}" title="查看被举报人主页">${esc(reported)}</a>${punishBadgeHtml(r.reported_id)}${pun?`<span class="punish-row-scope ${pun.scope}">${pun.scope==='dm'?'禁言中':'限制中'}</span>`:''}`;
       // 职责划分：举报管理只负责「执行惩罚」；修改时长/解除惩罚在「惩罚管理」tab
       acts=handled?'':`<button class="mini" data-aact="viewuser" data-uid="${r.reported_id||''}">👤 查看主页</button><button class="mini" data-aact="viewchat" data-conv="${r.conversation_id||''}" data-uid="${r.reported_id||''}" data-mid="${r.message_id||''}">💬 查看聊天记录</button><button class="mini danger" data-aact="punish" data-uid="${r.reported_id||''}" data-scope="dm" data-rid="${r.id}" data-reason="${esc(clean(r.reason||''))}">⛔ 禁言</button><button class="mini" data-aact="dismissdmreport" data-rid="${r.id}">忽略举报</button>`;
     }else if(r.target_type==='comment'){
-      targetLine=`被举报评论：${reportTargetPreview(r)}`;
+      targetHtml=`被举报评论：<span class="admin-target-link" data-aact="viewcomment" data-cid="${esc(r.target_id||'')}" title="查看被举报评论所在帖子">${reportTargetPreview(r)}</span>`;
       acts=handled?'':`<button class="mini danger" data-aact="delcomment-report" data-cid="${r.target_id}" data-rid="${r.id}">🗑️ 删除评论</button><button class="mini" data-aact="dismissreport" data-rid="${r.id}">忽略举报</button>`;
     }else if(r.target_type==='user'){
       const pun=activePun(r.target_id);
-      targetLine=`被举报用户：${reportTargetPreview(r)}${punishBadgeHtml(r.target_id)}${pun?`<span class="punish-row-scope ${pun.scope}">${pun.scope==='dm'?'禁言中':'限制中'}</span>`:''}`;
+      targetHtml=`被举报用户：<a class="admin-link admin-target-link" href="javascript:void(0)" data-aact="viewuser" data-uid="${esc(r.target_id||'')}" title="查看被举报人主页">${reportTargetPreview(r)}</a>${punishBadgeHtml(r.target_id)}${pun?`<span class="punish-row-scope ${pun.scope}">${pun.scope==='dm'?'禁言中':'限制中'}</span>`:''}`;
       acts=handled?'':`<button class="mini" data-aact="viewuser" data-uid="${r.target_id}">👤 查看主页</button><button class="mini danger" data-aact="punish" data-uid="${r.target_id}" data-scope="all" data-rid="${r.id}" data-reason="${esc(clean(r.reason||''))}">⛔ 限制</button><button class="mini" data-aact="dismissreport" data-rid="${r.id}">忽略举报</button>`;
     }else{
-      targetLine=`被举报帖子：${reportTargetPreview(r)}`;
+      targetHtml=`被举报帖子：<span class="admin-target-link" data-aact="viewpost" data-id="${esc(r.target_id||'')}" title="打开被举报帖子">${reportTargetPreview(r)}</span>`;
       acts=handled?'':`<button class="mini" data-aact="editpost" data-id="${r.target_id}">✏️ 修改</button><button class="mini" data-aact="hidepost" data-id="${r.target_id}" data-rid="${r.id}">👁️ 隐藏</button><button class="mini danger" data-aact="delpost" data-id="${r.target_id}" data-rid="${r.id}">🗑️ 删除</button><button class="mini" data-aact="dismissreport" data-rid="${r.id}">忽略举报</button>`;
     }
     return `<div class="admin-report ${handled?'handled':''}" data-rid="${r.id}">
-      <div class="admin-report-head"><span class="report-reason-tag">${esc(clean(r.reason||'未填写原因'))}</span><span class="admin-report-meta">举报人：${esc(reporter)} · ${timeHtml(r.created_at)}${handled?'<span class="handled-badge">已处理</span>':''}</span></div>
-      <div class="admin-report-target">${targetLine}</div>
+      <div class="admin-report-head"><span class="report-reason-tag">${esc(clean(r.reason||'未填写原因'))}</span><span class="admin-report-meta">举报人：${reporterHtml} · ${timeHtml(r.created_at)}${handled?'<span class="handled-badge">已处理</span>':''}</span></div>
+      <div class="admin-report-target">${targetHtml}</div>
       ${r.detail?`<div class="admin-report-detail">补充说明：${esc(clean(r.detail))}</div>`:''}
       ${acts?`<div class="admin-report-acts">${acts}</div>`:''}
     </div>`;
@@ -4976,6 +4961,22 @@ function onAdminClick(e){
     case 'dismissreport':dismissReport(rid);break;
     case 'dismissdmreport':dismissDMReport(rid);break;
     case 'viewuser':if(b.dataset.uid)openUserProfile(b.dataset.uid);break;
+    case 'viewpost':if(b.dataset.id)openPostDetail(b.dataset.id);break;
+    case 'viewcomment':{const c=comments.find(x=>x.id===b.dataset.cid);if(!c){toast('该评论不存在或已删除');break}
+      openPostDetail(c.post_id);
+      // 打开详情后自动展开评论区并滚动到被举报的那条
+      setTimeout(async()=>{
+        if(detailPostId!==c.post_id)return;
+        const list=$('detailComments');if(list&&list.style.display==='none')toggleDetailComments(c.post_id);
+        let tries=0;
+        const tryFocus=()=>{
+          const el=document.querySelector(`#detailComments .comment[data-cid="${c.id}"]`);
+          if(el){el.classList.add('admin-comment-focus');try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){};return}
+          if(++tries<30)setTimeout(tryFocus,150);
+        };
+        tryFocus();
+      },350);
+      break;}
     case 'viewchat':openAdminChat(b.dataset.conv,b.dataset.uid,b.dataset.mid);break;
     case 'punish':openPunishModal(b.dataset.uid,b.dataset.scope,b.dataset.reason||'',rid,b.dataset.source||(b.dataset.scope==='dm'?'dm_report':'user_report'));break;
     // 解除惩罚：只在「惩罚管理」tab 提供（unpunishid），举报管理行内不再放，避免职责重复
@@ -5244,13 +5245,19 @@ async function handlePostVideo(file){
   let dur=0;try{dur=await probeVideoDuration(file)||0}catch(e){}
   if(dur>60.5)throw new Error('视频最长 1 分钟，请截取 60 秒内的片段再发');
   let blob=file;
+  // v3.1.6：iPhone 拍的 HEVC(H.265) 视频虽然也叫 .mp4，但电脑版 Chrome/Firefox 根本解不了 ——
+  // 必须转成 H.264/VP9 再传，否则别人点开就是「加载失败」。所以即使文件很小，HEVC 也强制压缩转码。
+  const codec=await fileCodecTag(file);
+  const isHevc=codec==='hevc'&&!browserCanPlayHevc();
   // v3.0.5：以前只有 >45MB 才压，10MB 的 iPhone 原片就直接传上去了——校园网 + iPad 上下载要十几秒，
   // 用户看到的就是"黑屏、时长 -:--、点了没反应"。现在超过 4.5MB 一律压到 720p / 约 2.4MB。
-  if(file.size>4.5e6){
+  if(isHevc||file.size>4.5e6){
     try{
-      const out=await compressVideo(file,60,2.4e6);
-      if(out&&out.size&&out.size<file.size)blob=out;   // 只有真压小了才用压缩版
+      const out=await compressVideo(file,60,2.4e6,isHevc);
+      if(out&&out.size)blob=out;   // 压缩成功就用转码版（HEVC 必须换掉，不能再看大小）
+      if(isHevc&&!out)throw new Error('HEVC');
     }catch(e){
+      if(isHevc){throw new Error('这个视频是 H.265 编码，需要转码成通用格式，但本机转码失败。请用相册里的「另存为 H.264 / 兼容格式」或换一段视频再发');}
       // 压缩失败别把用户堵死：12MB 以内仍允许原样上传（只是慢一点）
       if(file.size>12e6)throw new Error('视频超过 12MB 且压缩失败，请剪到 30 秒内再发');
       console.warn('视频压缩失败，按原文件上传',e&&e.message);
@@ -5271,9 +5278,10 @@ async function handlePostVideo(file){
 // v2.1.1：上限 20s→60s（22 秒视频被截断成 20 秒的根因就是 maxSec=20 硬截断）
 // v2.3.0：targetBytes 参数化——帖子/私信视频走 Storage（单文件上限 ~50MB），体积上限大幅放宽，
 //         默认仍 2.4MB（评论/旧路径兼容）；视频上限场景传 40e6，码率自适应压到 ≤50MB。
-async function compressVideo(file,maxSec=60,targetBytes=2.4e6){
+async function compressVideo(file,maxSec=60,targetBytes=2.4e6,force=false){
   // 压缩失败时允许原样直传的体积上限（base64 后 ≤5.6MB 入库上限）
-  const smallEnough=file.size&&file.size<=4.2e6;
+  // force=true（HEVC 视频）：不允许回退原文件，转码失败就报错，绝不把解不了的视频传上去
+  const smallEnough=!force&&file.size&&file.size<=4.2e6;
   // v2.0.3：看门狗按时长动态计算——录制是实时的，20 秒视频本来就要录 20 秒以上，
   // 固定 22 秒会把"正常处理中"误杀成"超时"（这就是 iOS 上"视频发不了"的根因）
   try{
@@ -5283,7 +5291,7 @@ async function compressVideo(file,maxSec=60,targetBytes=2.4e6){
     // 播放明显慢于 1×，十多秒的视频实际要 30~60 秒才处理完；固定/偏紧预算会把"正常处理中"误杀成超时。
     // 真正的卡死由下面的停滞检测（5 秒无进度）单独兜底，所以这里可以放心放宽。
     const budget=Math.max(45000,(dur||maxSec)*1000*3+30000);
-    const out=await Promise.race([compressVideoInner(file,maxSec,targetBytes),new Promise((_,rej)=>setTimeout(()=>rej(new Error('视频处理超时')),budget))]);
+    const out=await Promise.race([compressVideoInner(file,maxSec,targetBytes,force),new Promise((_,rej)=>setTimeout(()=>rej(new Error('视频处理超时')),budget))]);
     // v2.0.5：确保有封面缩略图（压缩内部已抓帧则直接用，否则单独抽一帧）
     if(out&&out.size&&!out._thumb){try{out._thumb=await videoThumbOf(out)}catch(e){}}
     return out;
@@ -5292,6 +5300,29 @@ async function compressVideo(file,maxSec=60,targetBytes=2.4e6){
     const msg=String(e.message||e);
     throw new Error(/超时|停滞/.test(msg)?'视频处理超时，请换一个 60 秒内的短视频再发':(msg||'视频处理失败，请换一个短视频试试'));
   }
+}
+// 读 mp4 文件头部样本描述框，判断是否 HEVC（hvc1/hev1）——这类视频电脑版 Chrome/Firefox 基本解不了，
+// 必须在浏览器里转成 H.264(webm/mp4) 再传，否则别人点开就是「加载失败」。
+async function fileCodecTag(file){
+  try{
+    const head=await file.slice(0,262144).arrayBuffer();   // 256KB：moov 在文件尾的相机文件也能扫到 stsd
+    const b=new Uint8Array(head);
+    // 在头部里找样本描述里的 fourcc（hvc1 / hev1 / avc1 / avc3 / vp09 / vp8）
+    const fourccs=[];
+    for(let i=0;i+4<=b.length;i++){
+      const t=String.fromCharCode(b[i],b[i+1],b[i+2],b[i+3]);
+      if(t==='hvc1'||t==='hev1'||t==='avc1'||t==='avc3'||t==='vp09'||t==='vp08')fourccs.push(t);
+    }
+    if(!fourccs.length)return null;
+    return fourccs.includes('hvc1')||fourccs.includes('hev1')?'hevc':(fourccs.includes('avc1')||fourccs.includes('avc3')?'h264':'vp');
+  }catch(e){return null}
+}
+// 本机浏览器能不能解 HEVC（能用就不用大动干戈）
+function browserCanPlayHevc(){
+  try{
+    const v=document.createElement('video');
+    return !!(v.canPlayType&&(v.canPlayType('video/mp4; codecs="hvc1"')||v.canPlayType('video/mp4; codecs="hev1"')));
+  }catch(e){return false}
 }
 function probeVideoDuration(file){return new Promise(res=>{let done=false;const fin=d=>{if(!done){done=true;res(d||0)}};try{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>{const d=v.duration;v.removeAttribute('src');v.load();fin(isFinite(d)?d:0)};v.onerror=()=>fin(0);v.src=URL.createObjectURL(file);setTimeout(()=>fin(0),6000)}catch(e){fin(0)}})}
 // v2.0.5：从视频抽一帧生成小封面（详情/聊天先秒出封面，点击再加载整段视频）
@@ -5303,14 +5334,15 @@ function videoThumbOf(file){return new Promise((res,rej)=>{let done=false;const 
   v.onseeked=()=>{if(done)return;const draw=()=>{try{const TW=420,k=Math.min(1,TW/Math.max(v.videoWidth||TW,v.videoHeight||TW));const c=document.createElement('canvas');c.width=Math.max(2,Math.round((v.videoWidth||TW)*k));c.height=Math.max(2,Math.round((v.videoHeight||TW)*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);fin(c.toDataURL('image/jpeg',.5))}catch(e){fin(null)}};
     if(v.readyState>=2)draw();else{v.addEventListener('loadeddata',draw,{once:true});setTimeout(()=>fin(null),3000);}};
   v.onerror=()=>fin(null);v.src=URL.createObjectURL(file);setTimeout(()=>fin(null),12000)}catch(e){fin(null)}})}
-async function compressVideoInner(file,maxSec=60,targetBytes=2.4e6){
-  const smallEnough=file.size&&file.size<=3.2e6;
-  if(!window.MediaRecorder||!['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].some(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})){
+async function compressVideoInner(file,maxSec=60,targetBytes=2.4e6,force=false){
+  const smallEnough=!force&&file.size&&file.size<=3.2e6;
+  const MIMES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+  if(!window.MediaRecorder||!MIMES.some(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})){
     // 浏览器不支持压缩：小视频原样直传，大的明确报错（不发半截）
     if(smallEnough)return file;
     throw new Error('当前浏览器不支持视频压缩，请录制 60 秒内的较小视频再发');
   }
-  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m));
+  const mime=MIMES.find(m=>MediaRecorder.isTypeSupported(m));
   const url=URL.createObjectURL(file);
   const v=document.createElement('video');
   v.playsInline=true;v.preload='auto';v.src=url;
@@ -5607,6 +5639,31 @@ function mediaGrid(items,{preview=false}={},thumbs){
 // v2.0.5：点击视频封面 → 替换为真正的 video 元素（此时才加载整段视频）
 // v2.3.1：保留受限容器几何尺寸（max 320px 方形），仅替换内部元素，修复竖版视频撑爆卡片
 // v2.4.3：加载失败兜底 —— toast 提示并恢复占位卡/封面，杜绝"绿屏干等"；play() 拒绝静默吞掉
+// 播放前探测远端视频编码：fetch 前 256KB 读 fourcc。返回 'hevc'/'h264'/'vp'/null
+const _urlCodecCache = new Map();
+async function urlCodecTag(url){
+  if(!url)return null;
+  if(_urlCodecCache.has(url))return _urlCodecCache.get(url);
+  let tag=null;
+  try{
+    const r=await fetch(url,{headers:{Range:'bytes=0-262143'}});
+    if(r.ok||r.status===206){
+      const buf=await r.arrayBuffer(); const b=new Uint8Array(buf);
+      let isHvc=false,isAvc=false,isVp=false;
+      for(let i=0;i+4<=b.length;i++){
+        const t=String.fromCharCode(b[i],b[i+1],b[i+2],b[i+3]);
+        if(t==='hvc1'||t==='hev1')isHvc=true;
+        else if(t==='avc1'||t==='avc3')isAvc=true;
+        else if(t==='vp09'||t==='vp08')isVp=true;
+        if(isHvc||isAvc||isVp)break;
+      }
+      tag=isHvc?'hevc':(isAvc?'h264':(isVp?'vp':null));
+    }
+  }catch(e){tag=null}
+  _urlCodecCache.set(url,tag);
+  return tag;
+}
+
 function playThumbVideo(el){
   if(!el)return;
   // v2.4.3b：播放中点击（含点播放器自带控件，事件冒泡到卡片）不得重建播放器——否则任何点击都从头重播、无法暂停
@@ -5617,6 +5674,27 @@ function playThumbVideo(el){
   const isBox=el.classList.contains('image-item');
   const cvid=el.dataset.cvid||null;
   const mkLabel=()=>'<span class="vplay">▶</span><span class="novt-label">🎬 视频</span>';
+  // v3.1.6：播放前先探一下编码 —— HEVC(H.265) 在电脑版 Chrome/Firefox 解不了，
+  // 与其让用户等白屏报「网络错误」，不如提前告诉原因。探测回来若可播，自动继续播放。
+  if(!el.dataset.vidProbed){
+    el.dataset.vidProbed='1';
+    el.dataset.vidProbing='1';
+    urlCodecTag(full).then(tag=>{
+      delete el.dataset.vidProbing;
+      if(tag==='hevc'&&!browserCanPlayHevc()){
+        el.dataset.vidUnsupported='hevc';
+        toast('这个视频是手机 H.265 编码，电脑浏览器播不了（用手机看，或让管理员重传）');
+      }else{
+        playThumbVideo(el);   // 预检通过：自动接着播
+      }
+    }).catch(()=>{delete el.dataset.vidProbing;playThumbVideo(el)});
+    return;
+  }
+  if(el.dataset.vidProbing)return;   // 预检中，别重复点
+  if(el.dataset.vidUnsupported==='hevc'){
+    toast('这个视频是手机 H.265 编码，电脑浏览器播不了（用手机看，或让管理员重传）');
+    return;
+  }
   const v=document.createElement('video');
   v.src=full;if(poster)v.poster=poster;
   v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
@@ -5637,7 +5715,13 @@ function playThumbVideo(el){
   v.addEventListener('playing',()=>{clearSlow();hideTip()});
   v.addEventListener('waiting',()=>{hideTip();tip.style.display='';tip.textContent='缓冲中…'});
   v.addEventListener('stalled',()=>{tip.style.display='';tip.textContent='网络较慢，正在重连…'});
-  v.addEventListener('error',()=>{clearSlow();toast('视频加载失败，请检查网络后重试');restore();});
+  v.addEventListener('error',()=>{
+    clearSlow();
+    const code=v.error?v.error.code:0;   // 1 ABORTED / 2 NETWORK / 3 DECODE / 4 SRC_NOT_SUPPORTED
+    if(code===4||code===3)toast('这个视频的编码格式当前浏览器不支持（多为手机 H.265 视频），换 Chrome/Safari 新版本或联系发帖人重新上传');
+    else toast('视频加载失败，请检查网络后重试');
+    restore();
+  });
   if(isBox){
     el.classList.add('video-playing');el.classList.remove('vthumb','novthumb');
     el.style.cursor='default';el.innerHTML='';el.appendChild(v);el.appendChild(tip);
@@ -6326,7 +6410,7 @@ async function loginFromGuest(){
   if(st){st.textContent='正在验证账号…';st.className='status';}
   try{
     var session=null;
-    var domains=[LOGIN_EMAIL_DOMAIN,'opencorner.forum.app','sm-forum.app'];
+    var domains=[...LOGIN_EMAIL_DOMAINS];
     var lastErr=null;
     for(var i=0;i<domains.length;i++){
       try{
@@ -6723,8 +6807,17 @@ async function loadDMFullMedia(convId,mid,kind,el){
     const full=data&&data.image_url;
     if(!full){el.style.opacity='';delete el.dataset.loading;return}
     if(kind==='video'){
-      const v=document.createElement('video');v.className='dm-img';v.src=full;v.controls=true;v.playsInline=true;v.preload='metadata';v.autoplay=true;
-      el.replaceWith(v);
+      // v3.1.6：私信视频同样先探测编码，HEVC 提前拦下，不让电脑浏览器白等一下
+      if(!(await urlCodecTag(full)==='hevc'&&!browserCanPlayHevc())){
+        const v=document.createElement('video');v.className='dm-img';v.src=full;v.controls=true;v.playsInline=true;v.preload='metadata';v.autoplay=true;
+        v.addEventListener('error',()=>{const code=v.error?v.error.code:0;toast(code===4||code===3?'这个视频的编码格式当前浏览器不支持（多为手机 H.265 视频）':'视频加载失败，请稍后重试');});
+        el.replaceWith(v);
+        el.style.opacity='';delete el.dataset.loading;
+      }else{
+        el.style.opacity='';delete el.dataset.loading;
+        toast('这个视频是手机 H.265 编码，电脑浏览器播不了（用手机看，或让管理员重传）');
+        return;
+      }
     }else{
       el.innerHTML=`<img src="${esc(full)}" alt="图片">`;
       el.removeAttribute('data-dmimg');
@@ -7953,7 +8046,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    - 触摸设备不接管（原生点击已经足够跟手，避免和页面滚动打架） */
 (function(){
   function its(box,sel){ return Array.prototype.slice.call(box.querySelectorAll(sel)); }
-  function cur(box,sel){ return box.querySelector(sel+(box._act||'.active')) || its(box,sel)[0]; }
+  function cur(box,sel){ return box.querySelector(sel+'.active') || its(box,sel)[0]; }
 
   function dbg(k){
     try{
@@ -7963,7 +8056,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
         d.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;background:rgba(0,0,0,.78);color:#4f4;font:12px/1.3 monospace;padding:4px 7px;border-radius:6px;pointer-events:none;max-width:90vw';
         document.body.appendChild(d); d._c = {}; }
       d._c[k] = (d._c[k]||0) + 1;
-      d.textContent = 'build 3.5.6  ' + Object.keys(d._c).map(function(x){ return x+':'+d._c[x]; }).join(' ');
+      d.textContent = 'build 3.5.5  ' + Object.keys(d._c).map(function(x){ return x+':'+d._c[x]; }).join(' ');
     }catch(err){}
   }
   function lens(box,sel,bubSel,opt){
@@ -8200,31 +8293,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   }
 
   function bindAll(){
-    [['.nav-menu','.nav-link','.nav-bub'],['.mobile-nav','button','.nav-bub'],['.tabs','.tab','.tab-bub'],['.sidebar','.side-item','.side-bub',{v:1}],
-     ['#genderChips','.opt-chip','.oc-bub',{act:'.selected'}],['#jobChips','.opt-chip','.oc-bub',{act:'.selected'}],['.admin-tabs','.admin-tab','.oc-bub',{act:'.active'}]]
+    [['.nav-menu','.nav-link','.nav-bub'],['.mobile-nav','button','.nav-bub'],['.tabs','.tab','.tab-bub'],['.sidebar','.side-item','.side-bub',{v:1}]]
       .forEach(function(c){
         var b = document.querySelector(c[0]);
-        if(b && !b._lensOn){
-          b._lensOn = 1; b.classList.add('lg-lens');
-          if(c[2] === '.oc-bub'){
-            var bb = document.createElement('i'); bb.className = 'oc-bub'; bb.setAttribute('aria-hidden','true'); b.insertBefore(bb, b.firstChild);
-            b._act = c[3].act;
-            (function(box, item, act, bub){
-              function place(){
-                if(box.classList.contains('dn')) return;
-                var el = box.querySelector(item + act);
-                if(!el || !el.offsetWidth){ bub.classList.remove('on'); return; }
-                bub.classList.add('on');
-                bub.style.left = el.offsetLeft + 'px'; bub.style.width = el.offsetWidth + 'px';
-              }
-              place();
-              box.addEventListener('click', function(){ setTimeout(place, 0); }, true);
-              window.addEventListener('resize', place, {passive:true});
-              setInterval(place, 300);
-            })(b, c[1], c[3].act, bb);
-          }
-          lens(b, c[1], c[2], c[3]);
-        }
+        if(b && !b._lensOn){ b._lensOn = 1; b.classList.add('lg-lens'); lens(b, c[1], c[2], c[3]); }
       });
   }
   bindAll();
@@ -8315,34 +8387,5 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 })();
 </script>
-<script id="oc-sw2">(function(){
-var MAX=11;
-function enh(lab){
-  var box=lab.querySelector('input[type=checkbox]'),track=lab.querySelector('.track');
-  if(!box||!track||lab._sw)return;lab._sw=1;var st=null;
-  lab.addEventListener('pointerdown',function(e){
-    if(e.pointerType==='mouse'&&e.button!==0)return;
-    e.preventDefault();
-    st={x:e.clientX,b:box.checked?MAX:0,m:0,id:e.pointerId,v:box.checked?MAX:0};
-    lab.classList.add('dn');lab.classList.toggle('pv',!!box.checked);lab.style.setProperty('--kx',st.b+'px');
-  });
-  lab.addEventListener('pointermove',function(e){
-    if(!st)return;var dx=e.clientX-st.x;
-    if(!st.m&&Math.abs(dx)>3){st.m=1;lab.classList.add('dg');try{lab.setPointerCapture(st.id)}catch(err){}}
-    if(st.m){st.v=Math.max(0,Math.min(MAX,st.b+dx));lab.style.setProperty('--kx',st.v+'px');lab.classList.toggle('pv',st.v>MAX/2);}
-  });
-  function end(ok){
-    if(!st)return;var S=st;st=null;
-    lab.classList.remove('dn','dg','pv');lab.style.removeProperty('--kx');
-    if(!ok)return;
-    var want=S.m?(S.v>MAX/2):!box.checked;
-    if(want!==box.checked){box.checked=want;try{box.dispatchEvent(new Event('input',{bubbles:true}));box.dispatchEvent(new Event('change',{bubbles:true}));}catch(err){}}
-    if(navigator.vibrate){try{navigator.vibrate(6)}catch(err){}}
-  }
-  lab.addEventListener('pointerup',function(){end(true)});
-  lab.addEventListener('pointercancel',function(){end(false)});
-  lab.addEventListener('click',function(e){e.preventDefault()});
-}
-document.querySelectorAll('label.switch').forEach(enh);
-})();</script></body>
+</body>
 </html>
