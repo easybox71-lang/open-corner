@@ -227,7 +227,8 @@ document.addEventListener('focusout', function(e){ hideTip(); }, true);
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1a73e8">
-<title>Open Corner · 小论坛 v3.5.3（全局流畅度优化 + 教程文字不卡不糊 + 3D 按设备减负 · 3D 教程场景重制 · 液滴双轴拉伸 · iOS 玻璃开关 · 可拖拽液态滑块 · 真毛玻璃卡片 · 玻璃开关 · 液态玻璃新界面 · Google 彩色 · 板块彩色标签 · 滚动驱动 3D 新手教程 · 四色圆环标记 · 收回管理员字段写权限 · 游客免登录浏览 · 轻量单文件 / 流畅动效）</title>
+<title>Open Corner · 小论坛</title>
+<meta name="oc-build" content="3.5.7">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%273%27%20y1%3D%273%27%20x2%3D%2721%27%20y2%3D%2721%27%20gradientUnits%3D%27userSpaceOnUse%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%234285F4%27%2F%3E%3Cstop%20offset%3D%27.38%27%20stop-color%3D%27%23EA4335%27%2F%3E%3Cstop%20offset%3D%27.7%27%20stop-color%3D%27%23FBBC04%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2334A853%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M16%203.5H8.5a5%205%200%200%200-5%205v7a5%205%200%200%200%205%205h7a5%205%200%200%200%205-5V10%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272.3%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2718.6%27%20cy%3D%275.4%27%20r%3D%272.1%27%20fill%3D%27%23EA4335%27%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{
@@ -805,6 +806,10 @@ textarea{caret-color:var(--primary)}.toolbar .select,.search-input,.comment-inpu
 .vid-convert-tip::before{content:'🔄';display:inline-block;font-size:20px;line-height:1;animation:ocVidSpin 1.6s linear infinite}
 .vid-convert-tip b{font-weight:600;max-width:100%;word-break:break-word}
 .vid-convert-tip small{font-size:10px;opacity:.75}
+.vct-bar{width:70%;max-width:220px;height:5px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:6px}
+.vct-bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#60a5fa,#a78bfa);transition:width .25s ease}
+.vct-bar.indet>i{width:35%;animation:vctSlide 1.1s ease-in-out infinite}
+@keyframes vctSlide{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
 @keyframes ocVidSpin{to{transform:rotate(360deg)}}
 .image-item img{transition:transform .35s var(--ease-spring)}
 /* Animate only opacity/transform; avoid expensive blur filters during page changes. */
@@ -1618,7 +1623,7 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
   <button data-nav="my">📋<br>我的</button>
 </nav>
 
-<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息 · build 3.5.5</span></footer>
+<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息 · build 3.5.7</span></footer>
 <div class="badge-fx" id="badgeFx" aria-hidden="true"><span class="badge-img badge-fx-img"></span><div class="badge-fx-word">Open Corner</div></div>
 <div class="ot" id="ocTour" role="dialog" aria-modal="true" aria-label="新手教程">
   <div id="otBg"></div>
@@ -5248,39 +5253,34 @@ async function uploadMediaT(blob,kind='image'){
 
 async function handlePostVideo(file){
   if(!file||!file.size)throw new Error('视频读取失败，请重试');
+  // v3.5.7：上传流程给进度提示（避免看起来卡死）
+  const upToast=(m)=>{try{toast(m)}catch(e){}};
+  upToast('正在检查视频…');
   let dur=0;try{dur=await probeVideoDuration(file)||0}catch(e){}
   if(dur>60.5)throw new Error('视频最长 1 分钟，请截取 60 秒内的片段再发');
   let blob=file;
   // v3.1.6：iPhone 拍的 HEVC(H.265) 视频虽然也叫 .mp4，但电脑版 Chrome/Firefox 根本解不了 ——
   // 必须转成 H.264/VP9 再传，否则别人点开就是「加载失败」。所以即使文件很小，HEVC 也强制压缩转码。
   const codec=await fileCodecTag(file);
-  // v3.1.7：不再只在「本机解不了 HEVC」时才转 —— iPhone 上能播 H.265，以前就原样直传，结果电脑全看不了。
-  // 现在只要是 HEVC 就一律转成 H.264 再上传，从源头保证所有设备（电脑/手机/平板、Chrome/Safari/Firefox）都能播。
+  // v3.5.7：HEVC（H.265）上传端不再强转——iPhone/安卓原机上传速度反而快，
+  // 统一交给播放端在需要时转（只转一次，且进入 IndexedDB 缓存，同一视频第二次直接秒播）。
+  // 只有非 HEVC 且超过 4.5MB 的大视频，才在本机轻压缩一下，减少存储和加载体积。
   const isHevc=codec==='hevc';
-  // v3.0.5：以前只有 >45MB 才压，10MB 的 iPhone 原片就直接传上去了——校园网 + iPad 上下载要十几秒，
-  // 用户看到的就是"黑屏、时长 -:--、点了没反应"。现在超过 4.5MB 一律压到 720p / 约 2.4MB。
-  if(isHevc||file.size>4.5e6){
+  if(!isHevc&&file.size>4.5e6){
+    upToast('视频较大，正在压缩…');
     try{
-      const out=await compressVideo(file,60,2.4e6,isHevc);
-      if(out&&out.size)blob=out;   // 压缩成功就用转码版（HEVC 必须换掉，不能再看大小）
-      if(isHevc&&!out)throw new Error('HEVC');
+      const out=await compressVideo(file,60,2.4e6,false);
+      if(out&&out.size)blob=out;
     }catch(e){
-      // v3.1.7：HEVC 上传前转码失败不再直接拦死 —— ≤12MB 的原片照常上传，
-      // 播放端会自动用转码组件转成 H.264 再播（见 startHevcConvert / transcodeHevcToBlobUrl）。
-      if(isHevc){
-        if(file.size>12e6)throw new Error('这个视频是 H.265 编码，超过 12MB 且本机转码失败，请剪到 30 秒内或换一段视频再发');
-        console.warn('HEVC 上传前转码失败，按原文件上传（播放端会自动转码）',e&&e.message);
-      }else{
-        // 压缩失败别把用户堵死：12MB 以内仍允许原样上传（只是慢一点）
-        if(file.size>12e6)throw new Error('视频超过 12MB 且压缩失败，请剪到 30 秒内再发');
-        console.warn('视频压缩失败，按原文件上传',e&&e.message);
-      }
+      if(file.size>12e6)throw new Error('视频超过 12MB 且压缩失败，请剪到 30 秒内再发');
+      console.warn('视频压缩失败，按原文件上传',e&&e.message);
     }
   }
   if(blob.size>50e6)throw new Error('视频超过 50MB，请压小或缩短后再发');
   // 抽首帧封面（两段式渲染：列表/详情先秒出封面，点 ▶ 才加载整段视频 → 加载时间<1s）
   let thumbBlob=null;
   try{const td=await videoThumbOf(blob);if(td)thumbBlob=await dataURLToBlob(td);}catch(e){}
+  upToast('正在上传视频…');
   const url=await storageUpload(blob);
   if(!url)throw new Error('视频上传失败，请稍后重试');
   let thumbUrl=thumbBlob?await storageUpload(thumbBlob).catch(()=>null):null;
@@ -5690,8 +5690,8 @@ async function urlCodecTag(url){
  * 上传端也已改为「HEVC 一律转 H.264」，这里是兜底存量视频 + 个别上传转码失败的原片。
  * ============================================================ */
 const HEVC_CORE_BASES=[
+  'https://registry.npmmirror.com/@ffmpeg/core/0.12.6/files/dist/umd/',
   'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/',
-  'https://fastly.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/',
   'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/'
 ];
 const HEVC_WORKER_SRC=`
@@ -5767,8 +5767,26 @@ async function ensureHevcFFmpeg(){
       const base=HEVC_CORE_BASES[i];let w=null,cu=null,wu=null;
       try{
         if(_hevcLoadProg)_hevcLoadProg({text:'正在连接转码组件（线路 '+(i+1)+'/'+HEVC_CORE_BASES.length+'）…',pct:0});
-        const coreBlob=await _hevcFetchBlob(base+'ffmpeg-core.js',null,30000);
-        const wasmBlob=await _hevcFetchBlob(base+'ffmpeg-core.wasm',p=>{if(_hevcLoadProg)_hevcLoadProg({text:'正在下载转码组件 '+p+'%（首次约 32MB）…',pct:p})},180000);
+        // v3.5.7：两条线路并发抢跑，谁先到用谁（国内线路慢也不会拖住，jsonp 超时提前切）
+        const raceList=HEVC_CORE_BASES.slice().sort((a,b)=>(a===base?-1:0)-(b===base?-1:0));
+        let coreBlob=null,wasmBlob=null,failed=0,lastRaceErr=null;
+        await new Promise(resolve=>{
+          let done=false;
+          const finish=ok=>{if(done)return;done=true;resolve(ok)};
+          raceList.forEach((b,idx)=>{
+            (async()=>{
+              try{
+                const c=await _hevcFetchBlob(b+'ffmpeg-core.js',null,idx===0?8000:12000);
+                const wBlob=await _hevcFetchBlob(b+'ffmpeg-core.wasm',p=>{if(!done&&_hevcLoadProg)_hevcLoadProg({text:'正在下载转码组件 '+p+'%（首次约 32MB）…',pct:p})},idx===0?45000:60000);
+                if(!done&&!coreBlob){coreBlob=c;wasmBlob=wBlob;finish(true)}
+              }catch(e){
+                lastRaceErr=e;failed++;
+                if(failed>=raceList.length&&!done){lastErr=e;finish(false)}
+              }
+            })();
+          });
+        });
+        if(!coreBlob||!wasmBlob)throw lastRaceErr||new Error('转码组件下载失败');
         cu=URL.createObjectURL(coreBlob);wu=URL.createObjectURL(wasmBlob);
         w=new Worker(URL.createObjectURL(new Blob([HEVC_WORKER_SRC],{type:'application/javascript'})));
         await _hevcWorkerCall(w,{type:'load',coreURL:cu,wasmURL:wu});
@@ -5787,7 +5805,8 @@ async function ensureHevcFFmpeg(){
   try{return await _hevcLoading}catch(e){_hevcLoading=null;throw e}
 }
 // —— IndexedDB 缓存：转码结果按原视频 URL 存取，同一视频第二次秒开 ——
-const HEVC_CACHE_DB='oc-hevc-cache',HEVC_CACHE_STORE='transcoded';
+// v3.5.7：24 小时后过期——管理员重传同名文件时 blob 还在但内容已变，时间戳兜底防止看到旧版。
+const HEVC_CACHE_DB='oc-hevc-cache',HEVC_CACHE_STORE='transcoded',HEVC_CACHE_TTL=864e5;
 function _hevcIDB(){
   return new Promise((res,rej)=>{
     try{
@@ -5804,7 +5823,7 @@ async function hevcCacheGet(url){
     return await new Promise(res=>{
       try{
         const g=db.transaction(HEVC_CACHE_STORE,'readonly').objectStore(HEVC_CACHE_STORE).get(url);
-        g.onsuccess=()=>{const r=g.result;res(r&&r.blob&&r.blob.size>200?r.blob:null)};
+        g.onsuccess=()=>{const r=g.result;res(r&&r.blob&&r.blob.size>200&&(Date.now()-(r.ts||0))<HEVC_CACHE_TTL?r.blob:null)};
         g.onerror=()=>res(null);
       }catch(e){res(null)}
     });
@@ -5859,7 +5878,16 @@ async function transcodeHevcToBlobUrl(url,onStage){
     };
     try{
       await _hevcWorkerCall(w,{type:'write',path:'in.mp4',data:inBuf},[inBuf.buffer]);
-      await _hevcWorkerCall(w,{type:'run',args:['-hide_banner','-loglevel','error','-i','in.mp4','-vf','scale=trunc(min(1280\\,iw)/2)*2:-2','-c:v','libx264','-preset','veryfast','-crf','27','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart','out.mp4']});
+      // v3.5.7：先让出一次主线程，保证「正在转码」的首帧进度能画出来（否则 worker 一起跑会白等）
+      await new Promise(r=>setTimeout(r,30));
+      // 先试低负载参数（480p@15fps ultrafast）：同等视频测试机 ~3.7s，旧参数 ~20s
+      try{
+        await _hevcWorkerCall(w,{type:'run',args:['-hide_banner','-loglevel','error','-i','in.mp4','-vf','scale=trunc(min(480\\,iw)/2)*2:-2','-r','15','-c:v','libx264','-preset','ultrafast','-crf','30','-pix_fmt','yuv420p','-c:a','aac','-b:a','48k','-ac','1','-movflags','+faststart','out.mp4']});
+      }catch(runErr){
+        // 兜底：个别超复杂画面/特别长视频 ultrafast 跑不出来时，退回更保守的 720p 参数再试一次
+        console.warn('低负载转码失败，改用 720p 参数重试',runErr&&runErr.message);
+        await _hevcWorkerCall(w,{type:'run',args:['-hide_banner','-loglevel','error','-i','in.mp4','-vf','scale=trunc(min(720\\,iw)/2)*2:-2','-c:v','libx264','-preset','veryfast','-crf','27','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart','out.mp4']});
+      }
       const out=await _hevcWorkerCall(w,{type:'read',path:'out.mp4'});
       try{await _hevcWorkerCall(w,{type:'del',path:'in.mp4'});await _hevcWorkerCall(w,{type:'del',path:'out.mp4'})}catch(e){}
       const outBlob=new Blob([out],{type:'video/mp4'});
@@ -5873,12 +5901,17 @@ async function transcodeHevcToBlobUrl(url,onStage){
   _hevcPending.set(url,task);
   try{return await task}finally{_hevcPending.delete(url)}
 }
-function showHevcConvertTip(el,title,sub){
+function showHevcConvertTip(el,title,sub,pct){
   if(!el||!el.isConnected)return;
   let tip=el.querySelector(':scope > .vid-convert-tip');
-  if(!tip){el.innerHTML='';tip=document.createElement('div');tip.className='vid-convert-tip';tip.innerHTML='<b class="vct-t"></b><small class="vct-s"></small>';el.appendChild(tip)}
-  const t=tip.querySelector('.vct-t'),s=tip.querySelector('.vct-s');
+  if(!tip){el.innerHTML='';tip=document.createElement('div');tip.className='vid-convert-tip';tip.innerHTML='<b class="vct-t"></b><small class="vct-s"></small><div class="vct-bar"><i></i></div>';el.appendChild(tip)}
+  const t=tip.querySelector('.vct-t'),s=tip.querySelector('.vct-s'),bar=tip.querySelector('.vct-bar');
   if(t)t.textContent=title||'';if(s)s.textContent=sub||'';
+  if(bar){
+    const hasPct=typeof pct==='number'&&isFinite(pct);
+    bar.classList.toggle('indet',!hasPct);
+    if(hasPct){const i=bar.firstElementChild;if(i)i.style.width=Math.max(0,Math.min(100,pct))+'%'}
+  }
 }
 // HEVC 视频自动转码 → 转好后自动接着播（帖子/评论视频卡片用）
 async function startHevcConvert(el,full,restore){
@@ -5886,13 +5919,13 @@ async function startHevcConvert(el,full,restore){
   el.dataset.hevcBusy='1';
   const prevHtml=el.innerHTML;
   const posterEl=el.querySelector('img');if(posterEl&&posterEl.src)el.dataset.vidPoster=posterEl.src;
-  const upd=(t,s)=>{if(el.isConnected)showHevcConvertTip(el,t,s)};
+  const upd=(t,s,p)=>{if(el.isConnected)showHevcConvertTip(el,t,s,p)};
   upd('正在处理 H.265 视频…','首次使用需下载转码组件（约 32MB）');
   try{
     const blobUrl=await transcodeHevcToBlobUrl(full,(s,text,pct)=>{
-      if(s==='download')upd('正在下载原视频 '+pct+'%…','转码完成后自动播放');
-      else if(s==='prepare')upd(text||'正在加载转码组件…','首次使用需下载约 32MB，之后会缓存');
-      else upd(text||('正在转码 H.265 → H.264… '+pct+'%'),'转码完成后自动播放');
+      if(s==='download')upd('正在下载原视频 '+pct+'%…','转码完成后自动播放',pct);
+      else if(s==='prepare')upd(text||'正在加载转码组件…','首次使用需下载约 32MB，之后会缓存',pct);
+      else upd(text||('正在转码 H.265 → H.264… '+pct+'%'),'转码完成后自动播放',pct);
     });
     delete el.dataset.hevcBusy;
     if(!el.isConnected)return;
@@ -7043,13 +7076,13 @@ async function mountDMVideoSmart(el,full){
   try{needConv=(await urlCodecTag(full)==='hevc'&&!browserCanPlayHevc())}catch(e){}
   if(!needConv){delete el.dataset.dmvidBusy;mountDMVideo(el,full);return}
   const prevHtml=el.innerHTML;
-  const upd=(t,s)=>{if(el.isConnected)showHevcConvertTip(el,t,s)};
+  const upd=(t,s,p)=>{if(el.isConnected)showHevcConvertTip(el,t,s,p)};
   upd('正在处理 H.265 视频…','首次使用需下载转码组件（约 32MB）');
   try{
     const blobUrl=await transcodeHevcToBlobUrl(full,(s,text,pct)=>{
-      if(s==='download')upd('正在下载原视频 '+pct+'%…','转码完成后自动播放');
-      else if(s==='prepare')upd(text||'正在加载转码组件…','首次使用需下载约 32MB，之后会缓存');
-      else upd(text||('正在转码 H.265 → H.264… '+pct+'%'),'转码完成后自动播放');
+      if(s==='download')upd('正在下载原视频 '+pct+'%…','转码完成后自动播放',pct);
+      else if(s==='prepare')upd(text||'正在加载转码组件…','首次使用需下载约 32MB，之后会缓存',pct);
+      else upd(text||('正在转码 H.265 → H.264… '+pct+'%'),'转码完成后自动播放',pct);
     });
     delete el.dataset.dmvidBusy;
     if(!el.isConnected)return;
@@ -8090,16 +8123,26 @@ async function checkAppUpdate(force){
         }finally{try{rd.cancel()}catch(e){}}
       }else{ txt=await r.text(); }
     }finally{clearTimeout(tm);}
-    const m=txt.match(/<title>([\s\S]*?)<\/title>/i);
-    if(!m)return;
-    const live=m[1].trim();
-    if(live&&live!==document.title){
+    // 新版用固定 <title>，不再靠标题里的更新清单判断版本；改读 <meta name="oc-build" content="...">。
+    // 旧页面没有这个 meta 时退回标题比对，但只用标题判断「是否变了」，不把任何更新说明展示到网址上。
+    const mm=txt.match(/<meta\s+name=["']oc-build["']\s+content=["']([^"']+)["']/i);
+    let live=mm?mm[1].trim():(function(){
+      const m=txt.match(/<title>([\s\S]*?)<\/title>/i);
+      return m?m[1].trim():'';
+    })();
+    const cur=(function(){
+      const e=document.querySelector('meta[name="oc-build"]');
+      return e?e.getAttribute('content'):document.title;
+    })();
+    if(live&&live!==cur){
       const bar=document.createElement('div');
       bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#1a73e8;color:#fff;font:14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:10px 12px;';
       bar.textContent='检测到论坛新版本，正在自动更新…';
       (document.body||document.documentElement).appendChild(bar);
       localStorage.setItem('oc_upd_at',String(Date.now()));
-      window.setTimeout(()=>location.replace(base+'?v='+Date.now()),900);
+      // 不把 ?v=时间戳 写进地址栏：先清掉旧参数，再用 reload(true) 强制绕过缓存。
+      try{ history.replaceState(null,'',base); }catch(e){}
+      window.setTimeout(()=>{ try{ location.reload(true); }catch(e){ location.reload(); } },900);
     }
   }catch(e){/* 静默：更新检测失败不影响使用 */}
   finally{updChecking=false;}
@@ -8326,7 +8369,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
         d.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;background:rgba(0,0,0,.78);color:#4f4;font:12px/1.3 monospace;padding:4px 7px;border-radius:6px;pointer-events:none;max-width:90vw';
         document.body.appendChild(d); d._c = {}; }
       d._c[k] = (d._c[k]||0) + 1;
-      d.textContent = 'build 3.5.6  ' + Object.keys(d._c).map(function(x){ return x+':'+d._c[x]; }).join(' ');
+      d.textContent = 'build 3.5.7  ' + Object.keys(d._c).map(function(x){ return x+':'+d._c[x]; }).join(' ');
     }catch(err){}
   }
   function lens(box,sel,bubSel,opt){
