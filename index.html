@@ -228,7 +228,7 @@ document.addEventListener('focusout', function(e){ hideTip(); }, true);
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1a73e8">
 <title>Open Corner · 小论坛</title>
-<meta name="oc-build" content="3.6.0">
+<meta name="oc-build" content="3.6.1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%273%27%20y1%3D%273%27%20x2%3D%2721%27%20y2%3D%2721%27%20gradientUnits%3D%27userSpaceOnUse%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%234285F4%27%2F%3E%3Cstop%20offset%3D%27.38%27%20stop-color%3D%27%23EA4335%27%2F%3E%3Cstop%20offset%3D%27.7%27%20stop-color%3D%27%23FBBC04%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2334A853%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M16%203.5H8.5a5%205%200%200%200-5%205v7a5%205%200%200%200%205%205h7a5%205%200%200%200%205-5V10%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272.3%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2718.6%27%20cy%3D%275.4%27%20r%3D%272.1%27%20fill%3D%27%23EA4335%27%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{
@@ -2779,6 +2779,7 @@ button,.tab,.mini{touch-action:manipulation}
     <button class="admin-tab" data-atab="punishments">⛔ 惩罚管理</button>
     <button class="admin-tab" data-atab="posts">🗂️ 帖子批量管理</button>
     <button class="admin-tab" data-atab="hidden">🚫 隐藏帖子</button>
+    <button class="admin-tab" data-atab="spaces">🏫 团体空间管理<span class="report-badge hide" id="spaceReportBadge">0</span></button>
   </div>
   <div class="admin-body" id="adminBody"></div>
 </div>
@@ -2940,13 +2941,59 @@ button,.tab,.mini{touch-action:manipulation}
   .space-bar{padding-top:calc(10px + env(safe-area-inset-top))}
 }
 </style>
-<!-- 团体空间（v3.6.0）：列表 / 创建 / 加入 / 空间内聊天+成员+状态+日记 -->
+<style id="oc-space-v361">
+/* ===== v3.6.1 团体空间增强：圈主 / 解散 / 封禁 / 举报 + 管理员团体空间管理 ===== */
+.space-inline-tip{border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:10px;line-height:1.5;word-break:break-word}
+.room-btns{display:flex;gap:5px;flex:0 0 auto;flex-wrap:wrap}
+.space-ban-bar{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:8px 11px;font-size:12.5px;margin-bottom:10px;line-height:1.55}
+.sp-dlg-mask{z-index:1300!important}
+.sp-dlg{max-width:440px;text-align:left}
+.sp-dlg h3{font-size:16px}
+.sp-dlg-body{margin-top:8px}
+.sp-dlg-lbl{font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:5px}
+.sp-dlg-inp{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;background:#f6f8fc;outline:none}
+.sp-dlg-inp:focus{border-color:var(--primary)}
+.spc-mode.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* —— 管理员后台「团体空间管理」 —— */
+.sp-adm-bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.sp-adm-search{flex:1;min-width:0;border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:13.5px;background:#fff;outline:none}
+.sp-adm-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sp-adm-filters .mini.sp-filter-on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sp-adm-note{font-size:12px;color:var(--muted);line-height:1.65;background:#f8fafc;border:1px dashed var(--border);border-radius:10px;padding:8px 10px;margin-bottom:10px}
+
+/* —— 管理员只读查看器 —— */
+.admin-space-viewer{position:fixed;inset:0;z-index:930;background:#f4f6fb;display:flex;flex-direction:column}
+.admin-space-viewer.hide{display:none}
+.asv-bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#fff;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.asv-title{font-size:16px;font-weight:800;flex:1;min-width:120px}
+.asv-bar-acts{display:flex;gap:6px;flex-wrap:wrap}
+.asv-tabs{display:flex;gap:6px;padding:10px 14px 0;background:#fff}
+.asv-tabs .space-tab{padding:8px 6px;font-size:12.5px}
+.asv-scroll{flex:1;overflow-y:auto;padding:12px 14px 40px;max-width:880px;width:100%;margin:0 auto;box-sizing:border-box;-webkit-overflow-scrolling:touch}
+.asv-notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.65;margin-bottom:10px}
+.asv-errbox{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:10px}
+.asv-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.asv-tools input[type=text]{flex:1;min-width:160px;border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:13px;background:#fff;outline:none}
+.asv-tools select{border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:13px;background:#fff;max-width:220px}
+.asv-chk{font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+.asv-count-line{font-size:12px;color:var(--muted);margin:6px 2px 8px}
+.asv-msgs{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sp-msg.asv-deleted .sp-bubble{background:#f8fafc;color:#94a3b8;border:1px dashed #cbd5e1}
+.sp-msg.asv-deleted{opacity:.85}
+@media(max-width:640px){
+  .room-btns{width:100%;justify-content:flex-end}
+  .asv-tabs{padding:8px 10px 0}
+  .asv-scroll{padding:10px 10px 32px}
+}
+</style>
+<!-- 团体空间（v3.6.1）：列表 / 创建 / 加入 / 空间内聊天+成员+状态+日记 -->
 <div class="space-panel hide" id="spacePanel" role="dialog" aria-label="团体空间">
   <div class="space-sheet">
     <div class="space-bar">
-      <button class="space-back" id="spaceBack">← 返回</button>
+      <button type="button" class="space-back" id="spaceBack">← 返回</button>
       <div class="space-bar-title" id="spaceBarTitle">🏫 团体空间</div>
-      <div class="space-bar-right"><button class="mini" id="spaceCreateBtn">➕ 创建</button></div>
+      <div class="space-bar-right"><button type="button" class="mini" id="spaceCreateBtn">➕ 创建</button></div>
     </div>
     <div class="space-scroll" id="spaceScroll">
 
@@ -2954,29 +3001,35 @@ button,.tab,.mini{touch-action:manipulation}
       <div id="spaceHome">
         <div class="space-hero">
           <div class="space-hero-title">🏫 团体空间</div>
-          <div class="space-hero-sub">像班级小档案一样的小圈子：聊天、状态、日记、成员档案都在里面，互不打扰。</div>
+          <div class="space-hero-sub">像班级小档案一样的小圈子：聊天、状态、日记、成员档案都在里面，互不打扰。空间负责人叫「圈主」，论坛管理员拥有最高权限。</div>
         </div>
+        <div class="space-inline-tip hide" id="spaceInlineTip"></div>
         <div class="space-sec-title">我加入的空间</div>
         <div id="spaceMyList"></div>
         <div class="space-sec-title">加入一个空间</div>
         <div class="space-join-row">
           <input id="spaceJoinCode" type="text" placeholder="输入空间密钥加入…" autocomplete="off" maxlength="64">
-          <button class="primary-btn space-join-btn" id="spaceJoinBtn">加入</button>
+          <button type="button" class="primary-btn space-join-btn" id="spaceJoinBtn">加入</button>
         </div>
-        <div class="space-hint">密钥是空间创建者设置的一串口令；输对了就能进去，没密钥看不到。同一账号可以加入多个空间。</div>
+        <div class="space-hint">密钥是空间圈主设置的一串口令；输对了就能进去。同一账号可以加入多个空间。</div>
       </div>
 
       <!-- ② 空间内部 -->
       <div id="spaceRoom" class="hide">
         <div class="space-room-head">
           <div class="space-room-name" id="spaceRoomName"></div>
+          <div class="room-btns">
+            <button type="button" class="mini" id="spaceReportBtn">🚨 举报</button>
+            <button type="button" class="mini danger hide" id="spaceDissolveBtn">🗑️ 解散</button>
+            <button type="button" class="mini space-leave-btn" id="spaceLeaveBtn">🚪 退出</button>
+          </div>
           <div class="space-room-meta" id="spaceRoomMeta"></div>
-          <button class="mini space-leave-btn" id="spaceLeaveBtn">🚪 退出</button>
         </div>
+        <div class="space-ban-bar hide" id="spaceNoticeBar"></div>
         <div class="space-tabs" id="spaceTabs">
-          <button class="space-tab active" data-stab="chat">💬 聊天</button>
-          <button class="space-tab" data-stab="members">👥 成员</button>
-          <button class="space-tab" data-stab="diary">📔 日记</button>
+          <button type="button" class="space-tab active" data-stab="chat">💬 聊天</button>
+          <button type="button" class="space-tab" data-stab="members">👥 成员</button>
+          <button type="button" class="space-tab" data-stab="diary">📔 日记</button>
         </div>
 
         <!-- 聊天 -->
@@ -2984,14 +3037,14 @@ button,.tab,.mini{touch-action:manipulation}
           <div class="space-chat-list" id="spaceChatList"></div>
           <div class="space-mention-bar hide" id="spaceMentionBar"></div>
           <div class="space-chat-input-row">
-            <button class="mini" id="spaceChatPhoto" title="发图片">📷</button>
+            <button type="button" class="mini" id="spaceChatPhoto" title="发图片">📷</button>
             <input type="text" class="space-chat-input" id="spaceChatInput" placeholder="说点什么…（输入 @ 可 @ 成员）" maxlength="1000" autocomplete="off">
-            <button class="primary-btn space-chat-send" id="spaceChatSend">发送</button>
+            <button type="button" class="primary-btn space-chat-send" id="spaceChatSend">发送</button>
             <input type="file" id="spaceChatFile" accept="image/*" class="hidden-file">
           </div>
           <div class="space-chat-tools">
             <span id="spaceChatCount" class="space-chat-count">0 / 1000</span>
-            <button class="mini danger hide" id="spaceClearChat">🧹 清空聊天记录</button>
+            <button type="button" class="mini danger hide" id="spaceClearChat">🧹 清空聊天记录</button>
           </div>
         </div>
 
@@ -3003,7 +3056,7 @@ button,.tab,.mini{touch-action:manipulation}
         <!-- 日记 -->
         <div class="space-pane hide" id="spacePaneDiary">
           <div class="space-diary-toolbar">
-            <button class="primary-btn" id="spaceDiaryNew">✏️ 写日记</button>
+            <button type="button" class="primary-btn" id="spaceDiaryNew">✏️ 写日记</button>
             <select class="space-select" id="spaceDiaryFilter">
               <option value="mine">我的日记</option>
               <option value="visible">能看到的日记</option>
@@ -3018,15 +3071,15 @@ button,.tab,.mini{touch-action:manipulation}
               <div class="space-vis-opts" id="spaceVisOpts">
                 <button type="button" class="vis-opt active" data-vis="private">🔒 仅自己</button>
                 <button type="button" class="vis-opt" data-vis="close">💛 密友</button>
-                <button type="button" class="vis-opt" data-vis="admin">👑 管理员</button>
+                <button type="button" class="vis-opt" data-vis="admin">👑 圈主</button>
                 <button type="button" class="vis-opt" data-vis="space">👥 空间成员</button>
               </div>
             </div>
             <div class="space-close-friends hide" id="spaceCloseFriends"></div>
             <div class="space-diary-editor-acts">
-              <button class="primary-btn" id="spaceDiarySave">保存</button>
-              <button class="mini" id="spaceDiaryCancel">取消</button>
-              <button class="mini danger" id="spaceDiaryDelete">删除这条</button>
+              <button type="button" class="primary-btn" id="spaceDiarySave">保存</button>
+              <button type="button" class="mini" id="spaceDiaryCancel">取消</button>
+              <button type="button" class="mini danger" id="spaceDiaryDelete">删除这条</button>
             </div>
           </div>
         </div>
@@ -3289,7 +3342,7 @@ async function ensureRandomNickname(){
 let posts=[],comments=[],likes=[],favorites=[],profilePosts=[];
 let currentCategory='all',myTab='posts',sortMode='new',searchText='';
 const PAGE_SIZE=30;let postsLoaded=0,postsHasMore=true;let myPosts=[],myComments=[],myParentPosts={};
-const SCROLL_LOCK_IDS=['postDetail','userHome','notifPanel','dmPanel','lightbox','userModal','spacePanel'];
+const SCROLL_LOCK_IDS=['postDetail','userHome','notifPanel','dmPanel','lightbox','userModal','spacePanel','adminSpaceViewer'];
 let followingSet=new Set(),followerSet=new Set(),notifications=[],myUnread=0,conversations=[],activeConvId=null,followStats={following:0,followers:0},pendingDMImages=[],dmReportTarget={convId:null,msgId:null},userHomeUid=null,scrollLocks=0;
 // 全屏页面式浮层：打开时锁背景滚动，关闭时解锁（多层嵌套用计数器，避免早关）
 // v2.5.0：滚动锁改为「按当前真正可见的浮层重算」，不再依赖累计计数。
@@ -4530,6 +4583,7 @@ function bindEvents(){
     // 切到举报/惩罚 tab 时按需拉取（后台以其他 tab 打开时数组还是空的）
     if(adminTab==='reports')refreshAdminReports().catch(()=>{});
     if(adminTab==='punishments')loadAdminPunishments().catch(()=>{});
+    if(adminTab==='spaces')window.OCSpace&&window.OCSpace.loadAdminSpaces(true).catch(()=>{});
   });
   $('adminBody').addEventListener('click',onAdminClick);
   $('adminBody').addEventListener('change',onAdminChange);
@@ -4996,6 +5050,8 @@ function openAdminBackend(tab){
   renderAdminBody();                                  // 先用内存已有内容秒开
   refreshAdminReports().catch(()=>{});                // 举报 2 张表：当前 tab 要用 + 概览待处理数量也要用，始终拉取
   if(adminTab==='punishments')loadAdminPunishments().catch(()=>{});
+  if(adminTab==='spaces')window.OCSpace&&window.OCSpace.loadAdminSpaces(true).catch(()=>{});
+  if(window.OCSpace)window.OCSpace.refreshSpaceReportBadgeOnly().catch(()=>{});
   if(!adminPostsLoaded)loadAdminPosts().catch(()=>{});          // 帖子/隐藏：后台补，缓存一次不阻塞
 }
 function closeAdminPanel(){$('adminPanel').classList.add('hide');unlockScroll()}
@@ -5051,6 +5107,7 @@ function renderAdminBody(){
   else if(adminTab==='punishments')body.innerHTML=renderAdminPunishments();
   else if(adminTab==='posts')body.innerHTML=renderAdminPosts();
   else if(adminTab==='hidden')body.innerHTML=renderAdminHidden();
+  else if(adminTab==='spaces')body.innerHTML=window.OCSpace?window.OCSpace.renderAdminSpacesHTML():'<div class="empty">空间模块未加载</div>';
   else body.innerHTML=renderAdminDashboard();
 }
 function updateReportBadge(n){const b=$('reportBadge');if(b){b.textContent=n;b.classList.toggle('hide',!n)}}
@@ -5071,6 +5128,7 @@ function renderAdminDashboard(){
       <li><b>举报管理</b>：查看被举报的帖子/评论，可直接 修改 / 隐藏 / 删除，或忽略举报。</li>
       <li><b>帖子批量管理</b>：勾选多条帖子，批量 置顶 / 取消置顶 / 隐藏 / 恢复 / 删除。</li>
       <li><b>隐藏帖子</b>：集中查看所有被隐藏的帖子（含他人发布），可一键恢复。</li>
+      <li><b>团体空间管理</b>：浏览全站所有团体空间，只读查看空间内全部聊天、成员和日记（不能修改空间内容）；处理空间举报、封禁/解封或删除空间。</li>
       <li>在信息流中，每篇帖子旁也有 删除 / 隐藏 / 修改 等快捷操作；<b>普通用户只能删除、修改自己的帖子</b>。</li>
     </ul>
   </div>`;
@@ -5176,6 +5234,7 @@ function onAdminChange(e){
 }
 function onAdminClick(e){
   const b=e.target.closest('[data-aact]');if(!b)return;
+  if(b.dataset.aact.startsWith('sp-')){if(window.OCSpace)window.OCSpace.adminSpaceAction(b);return;}
   const id=b.dataset.id,cid=b.dataset.cid,rid=b.dataset.rid;
   switch(b.dataset.aact){
     case 'pinpost':togglePinPost(id);break;
@@ -7679,6 +7738,11 @@ function rtSubscribeAdmin(){
   c.channel('rt-dm_reports')
     .on('postgres_changes',{event:'*',schema:'public',table:'dm_reports'},onDM)
     .subscribe();
+  try{
+    c.channel('rt-group_reports')
+      .on('postgres_changes',{event:'*',schema:'public',table:'group_reports'},()=>{ if(!isAdmin())return; if(window.OCSpace)window.OCSpace.loadAdminSpaces(true).catch(()=>{}); })
+      .subscribe();
+  }catch(e){}
 }
 async function refreshAdminReports(){
   if(!isAdmin())return;
@@ -8917,48 +8981,131 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 </script>
 <script id="spaceModule">
 /* ============================================================
- * v3.6.0 团体空间（Group Space）：独立于论坛帖子/评论的小圈子
- *   一个空间 = 聊天室 + 成员档案(状态) + 日记
- *   数据表：group_spaces / group_members / group_messages / group_diary / group_diary_shared
- *   需要先在 Supabase 运行 团体空间-setup.sql
+ * v3.6.1 团体空间（Group Space）
+ *  - 修复：主脚本 let currentUser 不挂 window 导致 me() 恒为空 → 创建/加入全部失效
+ *  - 弃用原生 prompt/confirm（iPad 第三方浏览器常被吞掉），改用页面内弹窗
+ *  - 空间「管理员」统一改称「圈主」（数据库 role 仍为 owner / visibility 仍为 admin）
+ *  - 新增：圈主解散空间、成员举报空间、封禁空间表现
+ *  - 新增：管理员后台「团体空间管理」+ 只读查看器（看全部聊天/日记/成员，不可改内容）
  * ============================================================ */
 (function(){
   'use strict';
-  const G = window.OCSpace = {};   // 暴露给控制台/测试用
+  const G = window.OCSpace = {};
 
   // ---------- 状态 ----------
-  let mySpaces = [];               // 我加入的空间 [{...space, role}]
-  let openSpace = null;            // 当前打开的空间 {id,name,description,owner_id,join_code,role,mypin...}
-  let spaceMembers = [];           // 当前空间成员
-  let spaceMessages = [];          // 当前空间最近 500 条消息（升序）
-  let spaceDiaries = [];           // 当前空间能看到/自己的日记
+  let mySpaces = [];
+  let openSpace = null;
+  let spaceMembers = [];
+  let spaceMessages = [];
+  let spaceDiaries = [];
   let spTab = 'chat';
-  let spChannel = null;            // 当前空间 realtime 频道
-  let spMsgSub = false;
+  let spChannel = null;
   let spPollTimer = null;
   let spLastMsgId = 0;
-  let spMentionUsers = [];         // 输入 @ 时待选成员
-  let spDiaryEditId = null;        // 正在编辑的日记 id（null=新写）
+  let spMentionUsers = [];
+  let spDiaryEditId = null;
   let spDiaryVis = 'private';
-  let spDiaryShared = [];          // 编辑日记时选中的密友 id
+  let spDiaryShared = [];
   let spDiaryFilter = 'mine';
-  let spLoading = false;
-  let spUnread = {};               // {spaceId: 未读条数}
+  let spUnread = {};
+  let spPollTick = 0;
+  let spCreating = false;
 
-  const VIS_LABEL={private:'🔒 仅自己',close:'💛 密友',admin:'👑 管理员',space:'👥 空间成员'};
+  const VIS_LABEL={private:'🔒 仅自己',close:'💛 密友',admin:'👑 圈主',space:'👥 空间成员'};
+  const REPORT_REASONS=['辱骂/骚扰','色情或不良信息','违规违法内容','广告刷屏','泄露他人隐私','其他问题'];
 
-  function me(){ return (window.currentUser&&window.currentUser.id)||null; }
-  function isGuestNow(){ try{return typeof window.isGuest==='function'&&window.isGuest();}catch(e){return false;} }
-  function spToast(m){ try{ if(typeof window.toast==='function') window.toast(m); else console.log('[space]',m); }catch(e){} }
+  // ---------- 全局读取（let 声明在全局词法环境，跨 script 可用裸标识符读取，但不在 window 上） ----------
+  function curUser(){ try{ if(typeof currentUser!=='undefined' && currentUser) return currentUser; }catch(e){} return window.currentUser||null; }
+  function curProfile(){ try{ if(typeof currentProfile!=='undefined' && currentProfile) return currentProfile; }catch(e){} return window.currentProfile||null; }
+  function me(){ const u=curUser(); return (u&&u.id)||null; }
+  function isForumAdmin(){
+    try{ if(typeof window.isAdmin==='function') return !!window.isAdmin(); }catch(e){}
+    const p=curProfile(); return !!(p&&p.is_admin);
+  }
+  function isGuestNow(){
+    try{ if(typeof GUEST_MODE!=='undefined') return GUEST_MODE===true; }catch(e){}
+    try{ return typeof window.isGuest==='function'&&window.isGuest(); }catch(e){ return false; }
+  }
+  function cli(){
+    try{ if(typeof client!=='undefined' && client) return client; }catch(e){}
+    return window.ocClient||window.client;
+  }
+  function isOwner(){ return !!(openSpace&&(openSpace._isOwner||openSpace.owner_id===me())); }
+  function isSpaceBanned(){ return !!(openSpace&&openSpace.banned_at); }
+
+  function spToast(m){ try{ if(typeof window.toast==='function'){ window.toast(m); return; } }catch(e){} console.log('[space]',m); }
   function spEsc(s){ try{ if(typeof window.esc==='function') return window.esc(s); }catch(e){} return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);}); }
-  function cli(){ return window.ocClient||window.client; }
   function prof(uid){ try{ return typeof window.profileFor==='function' ? window.profileFor(uid) : null; }catch(e){ return null; } }
   function avHtml(av){ try{ return typeof window.avatarInner==='function' ? window.avatarInner(av) : spEsc(av||'😀'); }catch(e){ return spEsc(av||'😀'); } }
-  function nickOf(uid){ const p=prof(uid); return (p&&p.nickname)||'路过的人'; }
+  function nickOf(uid){ const p=prof(uid); return (p&&p.nickname)||('用户'+String(uid||'').slice(0,4)); }
   function sameDay(a,b){ if(!a||!b) return false; const x=new Date(a),y=new Date(b); return x.getFullYear()===y.getFullYear()&&x.getMonth()===y.getMonth()&&x.getDate()===y.getDate(); }
   function fmtTime(t){ try{ const d=new Date(t); if(isNaN(d))return ''; const h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0'); const now=new Date(); const day= sameDay(d,now)? '今天 ': ((now-d)<2*864e5?'昨天 ': (d.getMonth()+1)+'月'+d.getDate()+'日 '); return day+h+':'+m; }catch(e){ return ''; } }
   function fmtDate(t){ try{ const d=new Date(t); if(isNaN(d))return ''; return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
   function escRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+
+  // ---------- 内联提示（空间里直接可见，不只靠一闪而过的 toast） ----------
+  function setHomeStatus(msg, isErr){
+    const el=document.getElementById('spaceInlineTip'); if(!el) return;
+    if(!msg){ el.classList.add('hide'); el.textContent=''; return; }
+    el.textContent=msg;
+    el.style.color=isErr?'#b91c1c':'#1d4ed8';
+    el.style.background=isErr?'#fef2f2':'#eff6ff';
+    el.classList.remove('hide');
+  }
+
+  // ---------- 自定义弹窗（替代原生 prompt/confirm，兼容所有设备） ----------
+  function spDlg(titleText, bodyHtml, opts){
+    opts=opts||{};
+    return new Promise(resolve=>{
+      const mask=document.createElement('div');
+      mask.className='modal-mask sp-dlg-mask';
+      mask.style.zIndex='1300';
+      mask.innerHTML=`<div class="modal sp-dlg" role="dialog" aria-modal="true">
+        <h3>${spEsc(titleText)}</h3>
+        <div class="sp-dlg-body">${bodyHtml}</div>
+        <div class="sp-dlg-err" style="display:none;color:#dc2626;font-size:12.5px;margin-top:8px;line-height:1.5"></div>
+        <div class="modal-actions" style="display:flex;gap:8px;margin-top:14px">
+          ${opts.hideCancel?'':`<button type="button" class="secondary" data-dlgcancel style="margin:0">${spEsc(opts.cancelText||'取消')}</button>`}
+          <button type="button" class="primary-btn" data-dlgok style="margin:0;flex:1">${spEsc(opts.okText||'确定')}</button>
+        </div>
+      </div>`;
+      document.body.appendChild(mask);
+      try{ window.lockScroll&&window.lockScroll(); }catch(e){}
+      let done=false;
+      const close=(val)=>{ if(done)return; done=true; mask.remove(); document.removeEventListener('keydown',onKey,true); try{ window.unlockScroll&&window.unlockScroll(); }catch(e){} resolve(val); };
+      const showErr=(m)=>{ const er=mask.querySelector('.sp-dlg-err'); if(er){ er.textContent=m||''; er.style.display=m?'block':'none'; } };
+      const onKey=(e)=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(null); } };
+      document.addEventListener('keydown',onKey,true);
+      mask.addEventListener('mousedown',e=>{ if(e.target===mask) close(null); });
+      const cancelBtn=mask.querySelector('[data-dlgcancel]'); if(cancelBtn) cancelBtn.onclick=()=>close(null);
+      mask.querySelector('[data-dlgok]').onclick=async()=>{
+        const btn=mask.querySelector('[data-dlgok]');
+        if(opts.onOk){
+          showErr('');
+          try{
+            const r=await opts.onOk(mask, showErr, btn);
+            if(r===false) return;
+            close(r===undefined?true:r);
+          }catch(err){ showErr((err&&err.message)||String(err)); }
+        }else{
+          const valEl=mask.querySelector('[data-dlg-input]');
+          close(valEl?valEl.value:true);
+        }
+      };
+      mask.querySelectorAll('input[data-enter]').forEach(inp=>inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); mask.querySelector('[data-dlgok]').click(); } }));
+      if(opts.afterOpen) opts.afterOpen(mask, close, showErr);
+      setTimeout(()=>{ const f=mask.querySelector('input:not([type=radio]):not([type=checkbox]),textarea'); if(f) try{f.focus();}catch(e){} },80);
+    });
+  }
+  function spConfirm(title, text, okText){
+    return spDlg(title, `<div style="font-size:14px;color:var(--sub);line-height:1.75">${text}</div>`, {okText:okText||'确定'}).then(v=>!!v);
+  }
+  function spPrompt(title, label, value, maxLen){
+    return spDlg(title, `${label?`<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">${spEsc(label)}</div>`:''}<input type="text" data-dlg-input data-enter maxlength="${maxLen||80}" value="${spEsc(value||'')}" style="width:100%;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;background:#f6f8fc;outline:0;box-sizing:border-box">`, {
+      okText:'保存',
+      onOk:async(mask)=>{ return mask.querySelector('[data-dlg-input]').value; }
+    });
+  }
 
   // ---------- 小徽标 ----------
   function setSpaceBadge(n){
@@ -8974,17 +9121,20 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
   // ---------- 数据加载 ----------
   async function loadMySpaces(){
-    if(!cli()||!me()) return[];
+    if(!cli()||!me()){ mySpaces=[]; return []; }
     try{
       const {data:mem,error:e1}=await cli().from('group_members').select('space_id,role,created_at').eq('user_id',me());
-      if(e1){ spWarnSql(e1); console.warn('团体空间表未初始化：请先运行 团体空间-setup.sql'); throw e1; }
-      const ids=(mem||[]).map(x=>x.space_id);
-      if(!ids.length){ mySpaces=[]; return []; }
-      const {data:sp,error:e2}=await cli().from('group_spaces').select('*').in('id',ids).is('deleted_at',null).order('created_at',{ascending:false});
-      if(e2) throw e2;
+      if(e1){ spWarnSql(e1); console.warn('团体空间表未初始化',e1); throw e1; }
       const roleMap={}; (mem||[]).forEach(x=>{roleMap[x.space_id]=x.role});
-      mySpaces=(sp||[]).map(x=>Object.assign({},x,{role:roleMap[x.id]||'member',_isOwner:(x.owner_id===me())||roleMap[x.id]==='owner'}));
-      // 拉各空间最后一条消息 & 未读计数？ — 简化：只拉有我 @ 的消息数作为未读
+      const ids=(mem||[]).map(x=>x.space_id);
+      const queries=[];
+      if(ids.length) queries.push(cli().from('group_spaces').select('*').in('id',ids).is('deleted_at',null));
+      queries.push(cli().from('group_spaces').select('*').eq('owner_id',me()).is('deleted_at',null)); // 兜底：圈主空间即使成员行漏插也能看到
+      const res=await Promise.allSettled(queries);
+      const map={};
+      res.forEach(r=>{ if(r.status==='fulfilled'&&r.value&&!r.value.error) (r.value.data||[]).forEach(x=>{ map[x.id]=x; }); });
+      mySpaces=Object.values(map).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))
+        .map(x=>Object.assign({},x,{role:roleMap[x.id]||(x.owner_id===me()?'owner':'member'),_isOwner:(x.owner_id===me())||roleMap[x.id]==='owner'}));
       await refreshUnread().catch(()=>{});
       return mySpaces;
     }catch(e){
@@ -8997,11 +9147,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if(!cli()||!me()||!mySpaces.length) return;
     const ids=mySpaces.map(s=>s.id);
     try{
-      const {data}=await cli().from('group_messages').select('id,space_id,created_at').in('space_id',ids).order('id',{ascending:false}).limit(500);
+      const {data}=await cli().from('group_messages').select('id,space_id,created_at').in('space_id',ids).is('deleted_at',null).order('id',{ascending:false}).limit(500);
       const last={}; (data||[]).forEach(m=>{ if(!last[m.space_id]||m.id>last[m.space_id]) last[m.space_id]=m.id; });
-      // 用 localStorage 记每个空间上次读到的消息 id
       let seen={}; try{ seen=JSON.parse(localStorage.getItem('ocSpaceSeen')||'{}'); }catch(e){}
-      // 只统计自上次已读之后新增的消息数（最多 99）
       const unread={};
       for(const sp of mySpaces){
         const prev=+seen[sp.id]||0; const l=last[sp.id]||0;
@@ -9030,10 +9178,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     }
     box.innerHTML=mySpaces.map(sp=>{
       const n=spUnread[sp.id]||0;
+      const stateBadge=sp.deleted_at?'<span class="sp-badge" style="background:#e5e7eb;color:#4b5563">已解散</span>':(sp.banned_at?'<span class="sp-badge" style="background:#fee2e2;color:#b91c1c">🚫 已封禁</span>':'');
       return `<div class="space-card" data-spopen="${spEsc(sp.id)}">
         <div class="space-card-ic">🏫</div>
         <div class="space-card-body">
-          <div class="space-card-name">${spEsc(sp.name||'未命名空间')}${sp._isOwner?' <span class="sp-badge">管理员</span>':''}${n?' <span class="sp-badge" style="background:#fee2e2;color:#b91c1c">'+n+' 条新消息</span>':''}</div>
+          <div class="space-card-name">${spEsc(sp.name||'未命名空间')} ${sp._isOwner?'<span class="sp-badge">圈主</span>':''}${stateBadge}${n?' <span class="sp-badge" style="background:#fee2e2;color:#b91c1c">'+n+' 条新消息</span>':''}</div>
           <div class="space-card-meta">${spEsc((sp.description||'').slice(0,40))}${sp.description&&sp.description.length>40?'…':''}</div>
         </div>
         <div class="space-card-go">进入 →</div>
@@ -9042,69 +9191,113 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   }
 
   // ---------- 创建 / 加入 ----------
-  async function createSpaceFlow(){
-    if(isGuestNow()){ try{window.guestBlock&&window.guestBlock('创建空间');}catch(e){} return; }
-    if(!cli()||!me()){ spToast('请先登录'); return; }
-    const name=(window.prompt('空间名称（1~30 字）','')||'').trim();
-    if(!name) return;
-    if(name.length>30){ spToast('名称最多 30 字'); return; }
-    const desc=(window.prompt('一句话简介（可空）','')||'').trim();
-    const mode=(window.confirm('点「确定」= 系统随机生成密钥；点「取消」= 自己设置密钥')?'auto':'manual');
-    let code='';
-    if(mode==='manual'){
-      code=(window.prompt('设置空间密钥（4~64 位，字母数字均可）','')||'').trim();
-      if(!code) return;
-      if(code.length<4||code.length>64){ spToast('密钥长度需 4~64 位'); return; }
-    }else{
-      code='sp-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
-    }
-    try{
-      const {data,error}=await cli().from('group_spaces').insert({name:name,description:desc,join_code:code,owner_id:me()}).select('*').single();
-      if(error) throw error;
-      const {error:e2}=await cli().from('group_members').insert({space_id:data.id,user_id:me(),role:'owner',nickname:nickOf(me())});
-      if(e2){ console.warn('加入自己创建的空间失败',e2); }
-      spToast('✅ 空间已创建，密钥：'+code);
-      try{ await navigator.clipboard&&navigator.clipboard.writeText(code); }catch(e){}
-      await loadMySpaces(); renderSpaceHome();
-      enterSpace(data);
-    }catch(e){ spToast('创建失败：'+(e.message||e)); }
+  function openCreateSpaceDialog(){
+    if(isGuestNow()||!me()){ spToast('请先登录后再创建空间'); try{window.guestBlock&&window.guestBlock('创建空间');}catch(e){} return; }
+    if(!cli()){ spToast('数据库尚未连接，请刷新页面重试'); return; }
+    const bodyHtml=`
+      <div style="display:flex;flex-direction:column;gap:10px;text-align:left">
+        <div><div class="sp-dlg-lbl">空间名称（1~30 字）</div>
+          <input type="text" id="spcName" maxlength="30" placeholder="例如：高三（2）班小档案" class="sp-dlg-inp"></div>
+        <div><div class="sp-dlg-lbl">一句话简介（可空）</div>
+          <input type="text" id="spcDesc" maxlength="200" placeholder="介绍一下这个小圈子…" class="sp-dlg-inp"></div>
+        <div><div class="sp-dlg-lbl">加入密钥（二选一）</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <button type="button" class="mini spc-mode active" data-cmode="auto" style="flex:1">🎲 随机生成</button>
+            <button type="button" class="mini spc-mode" data-cmode="manual" style="flex:1">✍️ 自己设置</button>
+          </div>
+          <div id="spcCodeWrap" style="display:none"><input type="text" id="spcCode" maxlength="64" placeholder="4~64 位字母数字，告诉朋友即可加入" class="sp-dlg-inp"></div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px">创建后你就是「圈主」，可清空聊天、移除成员、解散空间。</div>
+        </div>
+      </div>`;
+    let mode='auto';
+    spDlg('➕ 创建团体空间', bodyHtml, {
+      okText:'创建',
+      onOk:async(mask, showErr, btn)=>{
+        if(spCreating) return false;
+        const name=(mask.querySelector('#spcName').value||'').trim();
+        const desc=(mask.querySelector('#spcDesc').value||'').trim();
+        if(!name){ showErr('请填写空间名称'); return false; }
+        if(name.length>30){ showErr('名称最多 30 字'); return false; }
+        let code='';
+        if(mode==='manual'){
+          code=(mask.querySelector('#spcCode').value||'').trim();
+          if(code.length<4||code.length>64){ showErr('密钥长度需 4~64 位'); return false; }
+        }else{
+          code='sp-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
+        }
+        spCreating=true; btn.disabled=true; btn.textContent='创建中…';
+        try{
+          const {data,error}=await cli().from('group_spaces').insert({name:name,description:desc,join_code:code,owner_id:me()}).select('*').single();
+          if(error){
+            const msg=String(error.message||'');
+            if(/group_spaces_code_uq|duplicate key/i.test(msg)) throw new Error('这个密钥刚被别人用了，换一个或改用随机生成');
+            throw error;
+          }
+          const {error:e2}=await cli().from('group_members').insert({space_id:data.id,user_id:me(),role:'owner',nickname:nickOf(me())});
+          if(e2){
+            console.warn('圈主身份写入失败，回退普通成员行',e2);
+            await cli().from('group_members').insert({space_id:data.id,user_id:me(),role:'member',nickname:nickOf(me())});
+          }
+          try{ if(navigator.clipboard) await navigator.clipboard.writeText(code); }catch(e){}
+          spToast('✅ 空间已创建，密钥：'+code);
+          setHomeStatus('✅ 已创建「'+name+'」· 密钥：'+code+'（点右上角复制/告诉朋友即可加入）', false);
+          await loadMySpaces(); renderSpaceHome();
+          enterSpace(mySpaces.find(s=>s.id===data.id)||Object.assign({},data,{role:'owner',_isOwner:true}));
+          return true;
+        }catch(err){
+          spWarnSql(err);
+          showErr('创建失败：'+(err.message||err));
+          return false;
+        }finally{ spCreating=false; btn.disabled=false; btn.textContent='创建'; }
+      },
+      afterOpen:(mask)=>{
+        mask.querySelectorAll('.spc-mode').forEach(b=>b.onclick=()=>{
+          mode=b.dataset.cmode;
+          mask.querySelectorAll('.spc-mode').forEach(x=>x.classList.toggle('active',x===b));
+          mask.querySelector('#spcCodeWrap').style.display=mode==='manual'?'block':'none';
+        });
+      }
+    });
   }
+
   async function joinSpaceFlow(){
-    if(isGuestNow()){ try{window.guestBlock&&window.guestBlock('加入空间');}catch(e){} return; }
-    if(!cli()||!me()){ spToast('请先登录'); return; }
+    if(isGuestNow()||!me()){ spToast('请先登录后再加入空间'); try{window.guestBlock&&window.guestBlock('加入空间');}catch(e){} return; }
+    if(!cli()){ setHomeStatus('数据库尚未连接，请刷新后重试', true); return; }
     const inp=document.getElementById('spaceJoinCode'); const code=(inp&&inp.value||'').trim();
-    if(!code){ spToast('请输入空间密钥'); return; }
+    if(!code){ setHomeStatus('请先输入空间密钥再点「加入」', true); spToast('请输入空间密钥'); if(inp) inp.focus(); return; }
+    setHomeStatus('正在验证密钥…', false);
     try{
       const {data,error}=await cli().from('group_spaces').select('*').eq('join_code',code).is('deleted_at',null).maybeSingle();
       if(error) throw error;
-      if(!data){ spToast('密钥不对，或这个空间已经解散'); return; }
-      // 已加入？
+      if(!data){ setHomeStatus('❌ 密钥不对，或这个空间已经解散', true); spToast('密钥不对，或这个空间已经解散'); return; }
+      if(data.banned_at){ setHomeStatus('🚫 该空间已被论坛管理员封禁，暂时不能加入', true); spToast('该空间已被封禁'); return; }
       const {data:ex}=await cli().from('group_members').select('space_id').eq('space_id',data.id).eq('user_id',me()).maybeSingle();
       if(!ex){
         const {error:e2}=await cli().from('group_members').insert({space_id:data.id,user_id:me(),role:(data.owner_id===me()?'owner':'member'),nickname:nickOf(me())});
         if(e2) throw e2;
       }
       if(inp) inp.value='';
+      setHomeStatus('✅ 已加入「'+data.name+'」', false);
       spToast('✅ 已加入「'+data.name+'」');
       await loadMySpaces(); renderSpaceHome();
-      if(mySpaces.find(s=>s.id===data.id)) enterSpace(mySpaces.find(s=>s.id===data.id));
-      else enterSpace(Object.assign({},data,{role:data.owner_id===me()?'owner':'member',_isOwner:data.owner_id===me()}));
-    }catch(e){ spToast('加入失败：'+(e.message||e)); }
+      enterSpace(mySpaces.find(s=>s.id===data.id)||Object.assign({},data,{role:data.owner_id===me()?'owner':'member',_isOwner:data.owner_id===me()}));
+    }catch(e){ setHomeStatus('加入失败：'+(e.message||e), true); spToast('加入失败：'+(e.message||e)); }
   }
 
-  // ---------- 进入空间 ----------
+  // ---------- 进入 / 离开空间 ----------
   async function enterSpace(sp){
     if(!sp) return;
     if(!cli()){ spToast('未连接到数据库'); return; }
+    if(sp.deleted_at){ spToast('这个空间已经解散了'); return; }
     openSpace=sp;
     spTab='chat'; spLastMsgId=0;
+    closeDiaryEditor();
     document.getElementById('spaceHome').classList.add('hide');
     document.getElementById('spaceRoom').classList.remove('hide');
     document.getElementById('spaceBarTitle').textContent='🏫 '+sp.name;
     document.getElementById('spaceRoomName').textContent=sp.name||'未命名空间';
     document.getElementById('spaceRoomMeta').textContent=(sp.description?sp.description+' · ':'')+(sp.join_code?'密钥：'+sp.join_code:'');
-    document.getElementById('spaceLeaveBtn').classList.toggle('hide',!!sp._isOwner);
-    document.getElementById('spaceClearChat').classList.toggle('hide',!sp._isOwner);
+    updateRoomControls();
     setSpaceTab('chat');
     markSpaceRead(sp.id);
     await Promise.allSettled([loadMembers(sp.id), loadMessages(sp.id), loadDiaries(sp.id)]);
@@ -9113,15 +9306,87 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     startSpacePoll(sp.id);
     renderSpaceRoom();
   }
+  function updateRoomControls(){
+    if(!openSpace) return;
+    const own=isOwner(), banned=isSpaceBanned();
+    const leaveBtn=document.getElementById('spaceLeaveBtn'); if(leaveBtn) leaveBtn.classList.toggle('hide',own);
+    const disBtn=document.getElementById('spaceDissolveBtn'); if(disBtn) disBtn.classList.toggle('hide',!own);
+    const clearBtn=document.getElementById('spaceClearChat'); if(clearBtn) clearBtn.classList.toggle('hide',!own);
+    const repBtn=document.getElementById('spaceReportBtn'); if(repBtn) repBtn.classList.toggle('hide',!me());
+    const notice=document.getElementById('spaceNoticeBar');
+    if(notice){
+      if(banned){ notice.textContent='🚫 该空间已被论坛管理员封禁：聊天、状态、日记等内容仍可浏览，但暂时不能发言或写日记。'; notice.classList.remove('hide'); }
+      else notice.classList.add('hide');
+    }
+    const inp=document.getElementById('spaceChatInput'), send=document.getElementById('spaceChatSend'), photo=document.getElementById('spaceChatPhoto'), dNew=document.getElementById('spaceDiaryNew');
+    if(inp){ inp.disabled=banned; inp.placeholder=banned?'空间已被封禁，暂不能发言':'说点什么…（输入 @ 可 @ 成员）'; }
+    if(send) send.disabled=banned;
+    if(photo) photo.disabled=banned;
+    if(dNew) dNew.disabled=banned;
+  }
   function leaveSpaceRoom(){
     stopSpacePoll();
     unsubscribeSpace();
     openSpace=null; spTab='chat';
-    document.getElementById('spaceRoom').classList.add('hide');
-    document.getElementById('spaceHome').classList.remove('hide');
+    closeDiaryEditor();
+    const room=document.getElementById('spaceRoom'), home=document.getElementById('spaceHome');
+    if(room) room.classList.add('hide');
+    if(home) home.classList.remove('hide');
     document.getElementById('spaceBarTitle').textContent='🏫 团体空间';
-    document.getElementById('spaceBarRight')&&0;
     loadMySpaces().then(renderSpaceHome);
+  }
+
+  // ---------- 圈主解散空间 ----------
+  async function dissolveCurrentSpace(){
+    if(!openSpace||!isOwner()){ spToast('只有圈主可以解散空间'); return; }
+    const spName=openSpace.name;
+    const ok=await spConfirm('解散团体空间', '确定解散「<b>'+spEsc(spName)+'</b>」吗？<br><br>解散后：<br>· 所有成员都会退出，密钥失效，无法再进入<br>· 普通成员不再看到此空间<br>· 历史数据仍保留备查（论坛管理员可见）<br><br><span style="color:#dc2626;font-weight:700">此操作不可撤销，请谨慎。</span>', '确认解散');
+    if(!ok) return;
+    try{
+      const {error}=await cli().from('group_spaces').update({deleted_at:new Date().toISOString()}).eq('id',openSpace.id);
+      if(error) throw error;
+      spToast('已解散「'+spName+'」');
+      leaveSpaceRoom();
+      setHomeStatus('「'+spName+'」已解散', false);
+    }catch(e){ spToast('解散失败：'+(e.message||e)); }
+  }
+
+  // ---------- 举报空间 ----------
+  async function openReportSpaceDialog(){
+    if(!openSpace) return;
+    if(isGuestNow()||!me()){ spToast('请先登录后再举报'); return; }
+    const sid=openSpace.id, sname=openSpace.name;
+    let chosen='';
+    const bodyHtml=`
+      <div class="tip" style="margin-bottom:8px">举报空间「<b>${spEsc(sname)}</b>」，论坛管理员收到后会查看本空间的全部聊天、成员与日记进行核实。</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px" id="spRepReasons">
+        ${REPORT_REASONS.map(r=>`<button type="button" class="mini sp-rep-chip" data-rsn="${spEsc(r)}">${spEsc(r)}</button>`).join('')}
+      </div>
+      <textarea id="spRepDetail" maxlength="500" placeholder="补充说明具体发生了什么事（选填，最多 500 字）" style="width:100%;box-sizing:border-box;min-height:80px;border:1px solid var(--border);background:#f6f8fc;border-radius:10px;padding:10px 12px;outline:0;font-size:13.5px;line-height:1.6;resize:vertical"></textarea>`;
+    await spDlg('🚨 举报团体空间', bodyHtml, {
+      okText:'提交举报',
+      afterOpen:(mask)=>{
+        mask.querySelectorAll('.sp-rep-chip').forEach(b=>b.onclick=()=>{
+          chosen=b.dataset.rsn;
+          mask.querySelectorAll('.sp-rep-chip').forEach(x=>{ const on=x===b; x.style.background=on?'#fee2e2':''; x.style.borderColor=on?'#ef4444':''; x.style.color=on?'#b91c1c':''; });
+        });
+      },
+      onOk:async(mask, showErr, btn)=>{
+        if(!chosen){ showErr('请先选择一个举报原因'); return false; }
+        const detail=(mask.querySelector('#spRepDetail').value||'').trim();
+        btn.disabled=true; btn.textContent='提交中…';
+        try{
+          const {error}=await cli().from('group_reports').insert({space_id:sid,reporter_id:me(),reason:chosen,detail:detail.slice(0,500)});
+          if(error){
+            if(/schema cache|42P01|PGRST205|relation .*group_reports/i.test(String(error.message||''))) throw new Error('举报表还没建：请先在 Supabase 运行「团体空间-v3.6.1更新.sql」');
+            throw error;
+          }
+          spToast('已提交举报，管理员会尽快处理');
+          return true;
+        }catch(e){ showErr('提交失败：'+(e.message||e)); return false; }
+        finally{ btn.disabled=false; btn.textContent='提交举报'; }
+      }
+    });
   }
 
   // ---------- 成员 ----------
@@ -9129,7 +9394,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   function spWarnSql(e){
     if(spSqlWarned) return; spSqlWarned=true;
     const msg=String((e&&e.message)||e||'');
-    if(/does not exist|relation .*group_|schema cache|42P01|PGRST205/i.test(msg)) spToast('团体空间数据表还没建：请在 Supabase 运行 团体空间-setup.sql');
+    if(/does not exist|relation .*group_|schema cache|42P01|PGRST205/i.test(msg)) spToast('团体空间数据表未就绪：请运行最新「团体空间」SQL 脚本');
   }
   async function loadMembers(spaceId){
     try{
@@ -9138,7 +9403,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       spaceMembers=data||[];
     }catch(e){ spaceMembers=[]; console.warn('加载成员失败',e); spWarnSql(e); }
   }
-  function isOwner(){ return !!(openSpace&&(openSpace._isOwner||openSpace.owner_id===me())); }
   function memberOf(uid){ return spaceMembers.find(m=>m.user_id===uid)||null; }
   function memberName(uid){ const m=memberOf(uid); const p=prof(uid); return (m&&(m.nickname||'').trim())||(p&&p.nickname)||'路过的人'; }
   function memberAvatar(uid){ const p=prof(uid); const av=p&&p.avatar; return av||'😀'; }
@@ -9157,7 +9421,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   }
   function inlineMentions(text){
     let out=spEsc(text||'');
-    // 把 @名字 高亮
     const names=new Set(); spaceMembers.forEach(m=>{ const n=(m.nickname||'').trim()||nickOf(m.user_id); if(n) names.add(n); });
     names.forEach(n=>{ out=out.replace(new RegExp('@'+escRe(spEsc(n)),'g'),'<span class="sp-mention">@'+spEsc(n)+'</span>'); });
     return out;
@@ -9174,10 +9437,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     return `<div class="sp-msg ${self?'self':''}${atMe?' sp-atme':''}" data-msgid="${m.id}" data-uid="${spEsc(m.user_id)}">
       <div class="sp-msg-av">${avHtml(av)}</div>
       <div class="sp-msg-body">
-        <div class="sp-msg-name">${spEsc(name)}${memberOf(m.user_id)&&memberOf(m.user_id).role==='owner'?' <span class="sp-badge">管理员</span>':''}</div>
+        <div class="sp-msg-name">${spEsc(name)}${(memberOf(m.user_id)&&memberOf(m.user_id).role==='owner')||m.user_id===openSpace?.owner_id?' <span class="sp-badge">圈主</span>':''}</div>
         ${replyHtml}
         <div class="sp-bubble">${m.content?inlineMentions(m.content):''}${img}</div>
-        <div class="sp-msg-meta">${fmtTime(m.created_at)}${canDel?`<button class="sp-del" data-spdel="${m.id}">删除</button>`:''}<button class="sp-del" data-spreply="${m.id}" style="color:#6b7280">回复</button></div>
+        <div class="sp-msg-meta">${fmtTime(m.created_at)}${canDel?`<button type="button" class="sp-del" data-spdel="${m.id}">删除</button>`:''}<button type="button" class="sp-del" data-spreply="${m.id}" style="color:#6b7280">回复</button></div>
       </div>
     </div>`;
   }
@@ -9198,13 +9461,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   }
   async function sendMessage(){
     if(!openSpace) return;
-    if(isGuestNow()){ try{window.guestBlock&&window.guestBlock('发送消息');}catch(e){} return; }
+    if(isSpaceBanned()){ spToast('空间已被封禁，暂时无法发言'); return; }
+    if(isGuestNow()||!me()){ spToast('请先登录'); return; }
     const inp=document.getElementById('spaceChatInput'); if(!inp) return;
     const text=(inp.value||'').trim();
     if(!text) return;
     inp.disabled=true;
     try{
-      // 解析 @ 到的成员
       const mentionIds=[];
       spaceMembers.forEach(m=>{ const n=(m.nickname||'').trim()||nickOf(m.user_id); if(n&&text.indexOf('@'+n)>=0&&m.user_id) mentionIds.push(m.user_id); });
       const {data,error}=await cli().from('group_messages').insert({space_id:openSpace.id,user_id:me(),content:text.slice(0,1000),mentions:mentionIds}).select('*').single();
@@ -9212,11 +9475,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       inp.value=''; updateChatCount(); hideMentionBar();
       if(data){ if(!spaceMessages.some(m=>m.id===data.id)){ spaceMessages.push(data); if(spaceMessages.length>500) spaceMessages.shift(); spLastMsgId=data.id; renderChat(); markSpaceSeen(openSpace.id); } }
     }catch(e){ spToast('发送失败：'+(e.message||e)); }
-    finally{ inp.disabled=false; inp.focus(); }
+    finally{ inp.disabled=isSpaceBanned(); inp.focus(); }
   }
   async function deleteSpaceMessage(id){
     if(!openSpace) return;
-    if(!confirm('删除这条消息？')) return;
+    const ok=await spConfirm('删除消息','确定删除这条消息吗？');
+    if(!ok) return;
     try{
       const {error}=await cli().from('group_messages').update({deleted_at:new Date().toISOString()}).eq('id',id);
       if(error) throw error;
@@ -9226,7 +9490,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   }
   async function clearChat(){
     if(!openSpace||!isOwner()) return;
-    if(!confirm('确定清空本空间的聊天记录吗？（所有成员都看不到这些消息了，无法恢复）')) return;
+    const ok=await spConfirm('清空聊天记录','确定清空本空间的聊天记录吗？<br>所有成员都看不到这些消息了（论坛管理员后台仍可核查）。');
+    if(!ok) return;
     try{
       const {error}=await cli().from('group_messages').update({deleted_at:new Date().toISOString()}).eq('space_id',openSpace.id).is('deleted_at',null);
       if(error) throw error;
@@ -9237,7 +9502,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     const inp=document.getElementById('spaceChatInput'), c=document.getElementById('spaceChatCount');
     if(inp&&c) c.textContent=(inp.value||'').length+' / 1000';
   }
-  // @ 成员提示条
   function updateMentionBar(){
     const inp=document.getElementById('spaceChatInput'), bar=document.getElementById('spaceMentionBar');
     if(!inp||!bar) return;
@@ -9263,18 +9527,18 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     try{ inp.setSelectionRange(before.length,before.length); }catch(e){}
     hideMentionBar(); updateChatCount();
   }
-  // 聊天图片
   async function sendChatImage(){
     if(!openSpace) return;
+    if(isSpaceBanned()){ spToast('空间已被封禁，暂时无法发言'); return; }
     if(isGuestNow()){ try{window.guestBlock&&window.guestBlock('发图片');}catch(e){} return; }
     const f=document.getElementById('spaceChatFile'); if(f) f.click();
   }
   async function onChatFilePicked(e){
     const f=e.target.files&&e.target.files[0]; e.target.value='';
-    if(!f||!openSpace) return;
+    if(!f||!openSpace||isSpaceBanned()) return;
     if(f.type.startsWith('video')){ spToast('聊天里暂只支持图片'); return; }
     try{
-      const blob=await window.compressImage(f,1280,.8).catch(()=>f);
+      const blob=window.compressImage? await window.compressImage(f,1280,.8).catch(()=>f) : f;
       const r=await window.uploadMediaT(blob,'image');
       const url=r&&r.full; if(!url) throw new Error('上传失败');
       const {data,error}=await cli().from('group_messages').insert({space_id:openSpace.id,user_id:me(),content:'',image_url:url}).select('*').single();
@@ -9293,15 +9557,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       if(!cli()) return;
       spChannel=cli().channel('group-'+spaceId)
         .on('postgres_changes',{event:'*',schema:'public',table:'group_messages',filter:'space_id=eq.'+spaceId},(payload)=>{
+          if(!openSpace||openSpace.id!==spaceId) return;
           const ev=payload.eventType, row=payload.new||{};
           if(ev==='INSERT'){
-            if(!spaceMessages.some(m=>m.id===row.id)){ spaceMessages.push(row); spaceMessages.sort((a,b)=>a.id-b.id); if(spaceMessages.length>500) spaceMessages.shift(); if(openSpace&&openSpace.id===spaceId&&spTab==='chat') renderChat(); if(row.id>spLastMsgId) spLastMsgId=row.id; markSpaceSeen(spaceId); }
+            if(!spaceMessages.some(m=>m.id===row.id)){ spaceMessages.push(row); spaceMessages.sort((a,b)=>a.id-b.id); if(spaceMessages.length>500) spaceMessages.shift(); if(spTab==='chat') renderChat(); if(row.id>spLastMsgId) spLastMsgId=row.id; markSpaceSeen(spaceId); }
           }else if(ev==='UPDATE'){
             if(row.deleted_at){ spaceMessages=spaceMessages.filter(m=>m.id!==row.id); }
             else { const i=spaceMessages.findIndex(m=>m.id===row.id); if(i>=0) spaceMessages[i]=Object.assign({},spaceMessages[i],row); }
-            if(openSpace&&openSpace.id===spaceId&&spTab==='chat') renderChat();
+            if(spTab==='chat') renderChat();
           }else if(ev==='DELETE'){
-            const old=payload.old||{}; if(old.id){ spaceMessages=spaceMessages.filter(m=>m.id!==old.id); if(openSpace&&openSpace.id===spaceId&&spTab==='chat') renderChat(); }
+            const old=payload.old||{}; if(old.id){ spaceMessages=spaceMessages.filter(m=>m.id!==old.id); if(spTab==='chat') renderChat(); }
           }
         })
         .on('postgres_changes',{event:'*',schema:'public',table:'group_members',filter:'space_id=eq.'+spaceId},()=>{
@@ -9310,11 +9575,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
         .on('postgres_changes',{event:'*',schema:'public',table:'group_diary',filter:'space_id=eq.'+spaceId},()=>{
           if(openSpace&&openSpace.id===spaceId) loadDiaries(spaceId).then(()=>{ if(spTab==='diary') renderDiaries(); });
         })
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'group_spaces',filter:'id=eq.'+spaceId},(payload)=>{
+          const row=payload&&payload.new; if(!row||!openSpace||openSpace.id!==spaceId) return;
+          openSpace.banned_at=row.banned_at||null; openSpace.deleted_at=row.deleted_at||null;
+          if(openSpace.deleted_at){ spToast('该空间已被解散'); leaveSpaceRoom(); return; }
+          updateRoomControls();
+        })
         .subscribe();
     }catch(e){ console.warn('空间实时订阅失败（降级轮询）',e); }
   }
   function startSpacePoll(spaceId){
-    stopSpacePoll();
+    stopSpacePoll(); spPollTick=0;
     spPollTimer=setInterval(async()=>{
       if(document.hidden||!openSpace||openSpace.id!==spaceId) return;
       try{
@@ -9326,35 +9597,37 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
           if(spTab==='chat') renderChat();
           markSpaceSeen(spaceId);
         }
-        const {data:recent}=await cli().from('group_messages').select('id').eq('space_id',spaceId).is('deleted_at',null).order('id',{ascending:false}).limit(1);
-        if(recent&&recent.length&&recent[0].id<spLastMsgId-0){ /* 有删除，交给 reload */ }
+        // 每 3 次轮询检查一次空间是否被封禁/解散
+        if(++spPollTick%3===0){
+          const {data:st}=await cli().from('group_spaces').select('id,banned_at,deleted_at').eq('id',spaceId).maybeSingle();
+          if(openSpace&&openSpace.id===spaceId){
+            if(!st||st.deleted_at){ spToast('该空间已被圈主解散'); leaveSpaceRoom(); return; }
+            if((st.banned_at||null)!==(openSpace.banned_at||null)){ openSpace.banned_at=st.banned_at||null; updateRoomControls(); }
+          }
+        }
       }catch(e){}
     }, 4000);
   }
   function stopSpacePoll(){ if(spPollTimer){ clearInterval(spPollTimer); spPollTimer=null; } }
 
   // ---------- 成员面板 ----------
-  function statusDot(uid){
-    const st=memberStatus(uid);
-    return st? ('🟢 '+spEsc(st)) : '';
-  }
   function renderMembers(){
     const box=document.getElementById('spaceMembersList'); if(!box) return;
     if(!spaceMembers.length){ box.innerHTML='<div class="space-empty">还没有成员</div>'; return; }
     box.innerHTML=spaceMembers.map(m=>{
       const uid=m.user_id; const name=(m.nickname||'').trim()||nickOf(uid); const av=prof(uid)&&prof(uid).avatar||'😀';
-      const isMe=uid===me(); const isOwn=m.role==='owner';
+      const isMe=uid===me(); const isOwn=m.role==='owner'||(openSpace&&uid===openSpace.owner_id);
       const st=(m.status||'').trim();
       return `<div class="sp-member" data-uid="${spEsc(uid)}">
         <div class="sp-member-av">${avHtml(av)}</div>
         <div class="sp-member-body">
-          <div class="sp-member-name">${spEsc(name)}${isOwn?'<span class="sp-badge">👑 管理员</span>':''}${isMe?'<span class="sp-badge me">我</span>':''}</div>
+          <div class="sp-member-name">${spEsc(name)}${isOwn?'<span class="sp-badge">👑 圈主</span>':''}${isMe?'<span class="sp-badge me">我</span>':''}</div>
           <div class="sp-member-status">${st?'🟢 '+spEsc(st):'<span style="color:#9ca3af">未设置状态</span>'}</div>
           <div class="sp-member-bio">${spEsc((m.bio||'').slice(0,80))}</div>
           <div class="sp-member-acts">
-            ${isMe||isOwner()?`<button class="mini" data-spstatus="${spEsc(uid)}">✏️ 状态</button>`:''}
-            ${isMe||isOwner()?`<button class="mini" data-spbio="${spEsc(uid)}">📝 签名</button>`:''}
-            ${isOwner()&&!isMe?`<button class="mini danger" data-spkick="${spEsc(uid)}">移除</button>`:''}
+            ${isMe||isOwner()?`<button type="button" class="mini" data-spstatus="${spEsc(uid)}">✏️ 状态</button>`:''}
+            ${isMe||isOwner()?`<button type="button" class="mini" data-spbio="${spEsc(uid)}">📝 签名</button>`:''}
+            ${isOwner()&&!isMe?`<button type="button" class="mini danger" data-spkick="${spEsc(uid)}">移除</button>`:''}
           </div>
         </div>
       </div>`;
@@ -9363,31 +9636,34 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   async function editMemberStatus(uid){
     if(uid!==me()&&!isOwner()) return;
     const cur=(memberOf(uid)||{}).status||'';
-    const v=(window.prompt('设置状态（最多 16 字，可空）',cur)||'');
-    const val=v.trim().slice(0,16);
+    const val=await spPrompt('设置状态','最多 16 字，留空则清除状态（例如：🟢 在线、上课中、干饭中）',cur,16);
+    if(val===null||val===undefined) return;
+    const v=val.trim().slice(0,16);
     try{
-      const {error}=await cli().from('group_members').update({status:val}).eq('space_id',openSpace.id).eq('user_id',uid);
+      const {error}=await cli().from('group_members').update({status:v}).eq('space_id',openSpace.id).eq('user_id',uid);
       if(error) throw error;
-      if(memberOf(uid)) memberOf(uid).status=val;
+      if(memberOf(uid)) memberOf(uid).status=v;
       renderMembers(); spToast('已更新状态');
     }catch(e){ spToast('更新失败：'+(e.message||e)); }
   }
   async function editMemberBio(uid){
     if(uid!==me()&&!isOwner()) return;
     const cur=(memberOf(uid)||{}).bio||'';
-    const v=(window.prompt('空间内签名（最多 80 字，可空）',cur)||'');
-    const val=v.trim().slice(0,80);
+    const val=await spPrompt('空间内签名','最多 80 字（例如：这个人很懒，什么都没留下）',cur,80);
+    if(val===null||val===undefined) return;
+    const v=val.trim().slice(0,80);
     try{
-      const {error}=await cli().from('group_members').update({bio:val}).eq('space_id',openSpace.id).eq('user_id',uid);
+      const {error}=await cli().from('group_members').update({bio:v}).eq('space_id',openSpace.id).eq('user_id',uid);
       if(error) throw error;
-      if(memberOf(uid)) memberOf(uid).bio=val;
+      if(memberOf(uid)) memberOf(uid).bio=v;
       renderMembers(); spToast('已更新签名');
     }catch(e){ spToast('更新失败：'+(e.message||e)); }
   }
   async function kickMember(uid){
     if(!isOwner()) return;
     const nm=memberName(uid);
-    if(!confirm('把「'+nm+'」移出这个空间？')) return;
+    const ok=await spConfirm('移除成员','确定把「<b>'+spEsc(nm)+'</b>」移出这个空间吗？');
+    if(!ok) return;
     try{
       const {error}=await cli().from('group_members').delete().eq('space_id',openSpace.id).eq('user_id',uid);
       if(error) throw error;
@@ -9397,7 +9673,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   }
   async function leaveCurrentSpace(){
     if(!openSpace||isOwner()) return;
-    if(!confirm('退出「'+openSpace.name+'」？退出后要再进需要重新输入密钥。')) return;
+    const ok=await spConfirm('退出空间','退出「<b>'+spEsc(openSpace.name)+'</b>」？<br>退出后要再进需要重新输入密钥。','退出');
+    if(!ok) return;
     try{
       const {error}=await cli().from('group_members').delete().eq('space_id',openSpace.id).eq('user_id',me());
       if(error) throw error;
@@ -9408,16 +9685,20 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
   // ---------- 日记 ----------
   async function loadDiaries(spaceId){
+    if(!spaceId){ spaceDiaries=[]; return; }
     try{
       let q=cli().from('group_diary').select('*').eq('space_id',spaceId).order('created_at',{ascending:false}).limit(200);
       if(spDiaryFilter==='mine') q=q.eq('user_id',me());
       const {data,error}=await q;
       if(error) throw error;
       let list=data||[];
-      // 拉密友名单（便于显示与编辑）
       if(list.length){
         const ids=list.map(d=>d.id);
         try{ const {data:sh}=await cli().from('group_diary_shared').select('*').in('diary_id',ids); const map={}; (sh||[]).forEach(r=>{ (map[r.diary_id]=map[r.diary_id]||[]).push(r.user_id); }); list=list.map(d=>Object.assign({},d,{_shared:map[d.id]||[]})); }catch(e){}
+      }
+      // 前端兜底过滤可见性（即使 RLS 配置异常也不会把私密/圈主日记漏给普通成员）
+      if(spDiaryFilter!=='mine'){
+        list=list.filter(d=>d.user_id===me() || d.visibility==='space' || (d.visibility==='admin'&&isOwner()) || (d.visibility==='close'&&(d._shared||[]).includes(me())));
       }
       spaceDiaries=list;
     }catch(e){ spaceDiaries=[]; console.warn('加载日记失败',e); }
@@ -9425,7 +9706,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   function visLabel(v){ return VIS_LABEL[v]||v; }
   function renderDiaries(){
     const box=document.getElementById('spaceDiaryList'); if(!box) return;
-    if(!spaceDiaries.length){ box.innerHTML='<div class="space-empty">还没有日记。点上面的「✏️ 写日记」写一篇吧。</div>'; return; }
+    if(!spaceDiaries.length){ box.innerHTML='<div class="space-empty">'+(spDiaryFilter==='mine'?'你还没有日记':'暂时没有你能看到的日记')+'。'+(isSpaceBanned()?'':'点上面的「✏️ 写日记」写一篇吧。')+'</div>'; return; }
     box.innerHTML=spaceDiaries.map(d=>{
       const isMine=d.user_id===me();
       const shared=(d._shared||[]).map(uid=>spEsc(memberName(uid))).join('、');
@@ -9438,12 +9719,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
           ${shared?'<span>💛 '+shared+'</span>':''}
         </div>
         ${d.title?'<h4>'+spEsc(d.title)+'</h4>':''}
-        <div class="sp-diary-text">${spEsc((d.content||'').slice(0,600))}${(d.content||'').length>600?'…':''}</div>
-        ${canEdit?`<div class="sp-diary-acts"><button class="mini" data-dedit="${d.id}">✏️ 编辑</button><button class="mini danger" data-ddel="${d.id}">删除</button></div>`:''}
+        <div class="sp-diary-text">${spEsc(d.content||'')}</div>
+        ${canEdit?`<div class="sp-diary-acts"><button type="button" class="mini" data-dedit="${d.id}">✏️ 编辑</button><button type="button" class="mini danger" data-ddel="${d.id}">删除</button></div>`:''}
       </div>`;
     }).join('');
   }
   function openDiaryEditor(diaryId){
+    if(isSpaceBanned()){ spToast('空间已被封禁，暂时不能写日记'); return; }
     const ed=document.getElementById('spaceDiaryEditor'); if(!ed) return;
     spDiaryEditId=diaryId||null;
     const d=diaryId? spaceDiaries.find(x=>x.id===diaryId):null;
@@ -9454,7 +9736,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     document.getElementById('spaceDiaryDelete').classList.toggle('hide',!d);
     renderVisOpts(); renderCloseFriends();
     ed.classList.remove('hide');
-    document.getElementById('spaceDiaryEditor').scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   function renderVisOpts(){
     document.querySelectorAll('#spaceVisOpts .vis-opt').forEach(b=>b.classList.toggle('active',b.dataset.vis===spDiaryVis));
@@ -9474,7 +9755,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   }
   async function saveDiary(){
     if(!openSpace) return;
-    if(isGuestNow()){ try{window.guestBlock&&window.guestBlock('写日记');}catch(e){} return; }
+    if(isSpaceBanned()){ spToast('空间已被封禁，暂时不能写日记'); return; }
+    if(isGuestNow()||!me()){ spToast('请先登录'); return; }
     const title=(document.getElementById('spaceDiaryTitle').value||'').trim().slice(0,60);
     const content=(document.getElementById('spaceDiaryContent').value||'').trim();
     if(!content){ spToast('日记内容不能为空'); return; }
@@ -9487,7 +9769,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
         const {data,error}=await cli().from('group_diary').insert({space_id:openSpace.id,user_id:me(),title:title,content:content.slice(0,5000),visibility:spDiaryVis}).select('*').single();
         if(error) throw error; row=data;
       }
-      // 密友名单同步
       try{
         await cli().from('group_diary_shared').delete().eq('diary_id',row.id);
         if(spDiaryVis==='close'&&spDiaryShared.length){
@@ -9501,7 +9782,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   }
   function closeDiaryEditor(){ const ed=document.getElementById('spaceDiaryEditor'); if(ed) ed.classList.add('hide'); spDiaryEditId=null; }
   async function deleteDiary(id){
-    if(!confirm('删除这篇日记？')) return;
+    const ok=await spConfirm('删除日记','确定删除这篇日记吗？删除后不可恢复。');
+    if(!ok) return;
     try{
       const {error}=await cli().from('group_diary').delete().eq('id',id);
       if(error) throw error;
@@ -9536,7 +9818,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     document.getElementById('spaceBarTitle').textContent='🏫 团体空间';
     try{ if(typeof window.lockScroll==='function') window.lockScroll(); }catch(e){}
     renderSpaceHome();
-    loadMySpaces().then(()=>{ renderSpaceHome(); });
+    setHomeStatus('正在加载我的空间…', false);
+    await loadMySpaces(); renderSpaceHome();
+    setHomeStatus('', false);
   }
   function closeSpacePanel(){
     const p=document.getElementById('spacePanel'); if(!p) return;
@@ -9546,17 +9830,471 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     try{ if(typeof window.unlockScroll==='function') window.unlockScroll(); }catch(e){}
   }
 
+  // ============================================================
+  // 论坛管理员后台：团体空间管理（浏览 / 只读查看全部内容 / 举报 / 封禁 / 删除）
+  // ============================================================
+  let admSpaces=[], admStats={}, admReports=[], admSpacesLoaded=false, admSpacesLoading=false;
+  let admSpaceFilter='all', admSpaceSearch='';
+  let admSpaceErr='';
+
+  function resolveUserName(uid, nickMap){
+    if(nickMap && nickMap[uid]) return nickMap[uid];
+    const p=prof(uid);
+    return (p&&p.nickname)||('用户 '+String(uid||'').slice(0,6));
+  }
+  function spaceOwnerName(sp, nickMap){
+    const ow=(vMembersGlobal[sp.id]||[]).find(m=>m.user_id===sp.owner_id);
+    if(ow && (ow.nickname||'').trim()) return ow.nickname.trim();
+    return resolveUserName(sp.owner_id, nickMap);
+  }
+  let vMembersGlobal={}; // 列表页用的成员行缓存（space_id -> rows）
+
+  function spacePendingCount(sid){ return admReports.filter(r=>r.space_id===sid&&r.status!=='handled').length; }
+  function updateSpaceReportBadge(){
+    const b=document.getElementById('spaceReportBadge');
+    const n=admReports.filter(r=>r.status!=='handled').length;
+    if(b){ b.textContent=n; b.classList.toggle('hide',!n); }
+  }
+
+  async function loadAdminSpaces(force){
+    if(!isForumAdmin()||!cli()) return;
+    if(admSpacesLoading&&!force) return;
+    if(admSpacesLoaded&&!force){ refreshAdminSpaceDom(); return; }
+    admSpacesLoading=true;
+    const results=await Promise.allSettled([
+      cli().from('group_spaces').select('*').order('created_at',{ascending:false}).limit(1000),
+      cli().from('group_members').select('space_id,user_id,role,nickname,status').limit(15000),
+      cli().from('group_messages').select('space_id,deleted_at').limit(20000),
+      cli().from('group_diary').select('space_id').limit(10000),
+      cli().from('group_reports').select('*').order('created_at',{ascending:false}).limit(1000)
+    ]);
+    const [spR, memR, msgR, dR, repR]=results;
+    admSpaceErr='';
+    if(spR.status==='fulfilled'&&!spR.value.error){ admSpaces=spR.value.data||[]; }
+    else{
+      admSpaceErr=(spR.status==='fulfilled'&&spR.value.error)?spR.value.error.message:String(spR.reason||'读取失败');
+    }
+    const stats={}, memBySpace={};
+    if(memR.status==='fulfilled'&&!memR.value.error){
+      (memR.value.data||[]).forEach(m=>{ stats[m.space_id]=stats[m.space_id]||{m:0,msg:0,d:0}; stats[m.space_id].m++; (memBySpace[m.space_id]=memBySpace[m.space_id]||[]).push(m); });
+    }
+    if(msgR.status==='fulfilled'&&!msgR.value.error){
+      (msgR.value.data||[]).forEach(x=>{ stats[x.space_id]=stats[x.space_id]||{m:0,msg:0,d:0}; if(!x.deleted_at) stats[x.space_id].msg++; });
+    }
+    if(dR.status==='fulfilled'&&!dR.value.error){
+      (dR.value.data||[]).forEach(x=>{ stats[x.space_id]=stats[x.space_id]||{m:0,msg:0,d:0}; stats[x.space_id].d++; });
+    }
+    vMembersGlobal=memBySpace;
+    admStats=stats;
+    if(repR.status==='fulfilled'&&!repR.value.error){ admReports=repR.value.data||[]; }
+    else admReports=[];
+    admSpacesLoaded=true; admSpacesLoading=false;
+    updateSpaceReportBadge();
+    refreshAdminSpaceDom();
+  }
+
+  async function refreshSpaceReportBadgeOnly(){
+    if(!isForumAdmin()||!cli()) return;
+    try{
+      const {count,error}=await cli().from('group_reports').select('id',{count:'exact',head:true}).eq('status','pending');
+      if(!error&&count!=null){
+        const b=document.getElementById('spaceReportBadge');
+        if(b){ b.textContent=count>99?'99+':String(count); b.classList.toggle('hide',!count); }
+      }
+    }catch(e){}
+  }
+
+  function renderAdminSpacesHTML(){
+    if(isForumAdmin() && !admSpacesLoaded && !admSpacesLoading) setTimeout(()=>{ loadAdminSpaces(true).catch(()=>{}); }, 0);
+    const totalSp=admSpaces.length;
+    const bannedN=admSpaces.filter(s=>s.banned_at&&!s.deleted_at).length;
+    const reportedN=admSpaces.filter(s=>spacePendingCount(s.id)>0).length;
+    const membersTotal=Object.values(admStats).reduce((a,s)=>a+(s.m||0),0);
+    const filters=[['all','全部'],['reported','🚨 被举报'],['active','正常'],['banned','🚫 已封禁'],['deleted','已解散/删除']];
+    return `<div class="admin-section-title">🏫 团体空间管理 <span class="admin-sub">（共 <span id="admSpTotalTxt">${totalSp}</span> 个空间，论坛管理员可浏览所有空间、只读查看内部全部内容）</span></div>
+      ${admSpaceErr?`<div class="admin-help" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b">读取失败：${spEsc(admSpaceErr)}<br>请确认已在 Supabase 运行 <b>团体空间-v3.6.1更新.sql</b>（含论坛管理员只读权限与封禁字段）。</div>`:''}
+      <div class="admin-stats">
+        <div class="admin-stat"><div class="admin-stat-n" id="admSpTotal">${totalSp}</div><div class="admin-stat-l">🏫 空间总数</div></div>
+        <div class="admin-stat"><div class="admin-stat-n" id="admSpMembers">${membersTotal}</div><div class="admin-stat-l">👥 成员人次</div></div>
+        <div class="admin-stat" style="cursor:pointer" data-aact="sp-filter" data-f="reported"><div class="admin-stat-n" id="admSpReported">${reportedN}</div><div class="admin-stat-l">🚨 被举报空间</div></div>
+        <div class="admin-stat" style="cursor:pointer" data-aact="sp-filter" data-f="banned"><div class="admin-stat-n" id="admSpBanned">${bannedN}</div><div class="admin-stat-l">🚫 已封禁空间</div></div>
+      </div>
+      <div class="sp-adm-bar">
+        <input type="text" id="admSpaceSearchInp" class="sp-adm-search" placeholder="搜索空间名称 / 简介 / 密钥 / 圈主昵称…" value="${spEsc(admSpaceSearch)}" oninput="window.OCSpace&&OCSpace.setAdminSpaceSearch(this.value)">
+        <button type="button" class="mini" data-aact="sp-reload">🔄 刷新</button>
+      </div>
+      <div class="sp-adm-filters">
+        ${filters.map(f=>`<button type="button" class="mini ${admSpaceFilter===f[0]?'sp-filter-on':''}" data-aact="sp-filter" data-f="${f[0]}">${f[1]}</button>`).join('')}
+      </div>
+      <div class="sp-adm-note">💡 点「<b>查看全部内容</b>」进入只读巡查：可看该空间<b>所有聊天（含已删除/清空）</b>、<b>所有日记（含仅自己/密友）</b>与成员资料；管理员<b>不能修改或删除其中内容</b>，只能封禁/解封/删除整个空间或处理举报。</div>
+      <div class="admin-list" id="admSpaceListBox">${renderAdminSpaceListHTML()}</div>`;
+  }
+
+  function renderAdminSpaceListHTML(){
+    if(admSpacesLoading && !admSpaces.length) return '<div class="empty">正在加载团体空间列表…</div>';
+    const q=admSpaceSearch.trim().toLowerCase();
+    const list=admSpaces.filter(s=>{
+      if(admSpaceFilter==='reported' && spacePendingCount(s.id)<=0) return false;
+      if(admSpaceFilter==='active' && (s.deleted_at || s.banned_at)) return false;
+      if(admSpaceFilter==='banned' && (!s.banned_at || s.deleted_at)) return false;
+      if(admSpaceFilter==='deleted' && !s.deleted_at) return false;
+      if(q){
+        const oname=spaceOwnerName(s).toLowerCase();
+        const hay=((s.name||'')+' '+(s.description||'')+' '+(s.join_code||'')+' '+oname).toLowerCase();
+        if(hay.indexOf(q)<0) return false;
+      }
+      return true;
+    });
+    // 排序：未处理举报多的排最前，然后按创建时间倒序
+    list.sort((a,b)=>{
+      const pa=spacePendingCount(a.id), pb=spacePendingCount(b.id);
+      if(pa!==pb) return pb-pa;
+      return String(b.created_at||'').localeCompare(String(a.created_at||''));
+    });
+    if(!list.length) return `<div class="empty"><span class="emoji">🏫</span>${admSpaces.length?'没有符合筛选条件的空间':'还没有任何团体空间'}</div>`;
+    return list.map(s=>{
+      const st=admStats[s.id]||{m:0,msg:0,d:0};
+      const pc=spacePendingCount(s.id);
+      const totR=admReports.filter(r=>r.space_id===s.id).length;
+      const oname=spaceOwnerName(s);
+      const badges=[];
+      if(s.deleted_at) badges.push('<span class="sp-badge" style="background:#e5e7eb;color:#4b5563">已解散</span>');
+      else if(s.banned_at) badges.push('<span class="sp-badge" style="background:#fee2e2;color:#b91c1c">🚫 已封禁</span>');
+      else badges.push('<span class="sp-badge" style="background:#dcfce7;color:#166534">正常</span>');
+      if(pc) badges.push(`<span class="sp-badge" style="background:#fee2e2;color:#b91c1c">🚨 待处理举报 ${pc}</span>`);
+      return `<div class="admin-report" style="${s.deleted_at?'opacity:.72':''}">
+        <div class="admin-report-head">
+          <span style="font-size:15px;font-weight:800">🏫 ${spEsc(s.name||'未命名空间')}</span>
+          ${badges.join(' ')}
+        </div>
+        ${s.description?`<div style="font-size:13px;color:var(--sub);margin:4px 0">${spEsc(s.description)}</div>`:''}
+        <div class="admin-report-meta">👑 圈主：<b>${spEsc(oname)}</b> · 👥 ${st.m} 人 · 💬 ${st.msg} 条消息 · 📔 ${st.d} 篇日记 · 创建于 ${fmtDate(s.created_at)}</div>
+        <div class="admin-report-meta" style="margin-top:2px">🔑 密钥：<code>${spEsc(s.join_code||'')}</code> · ID：${spEsc(String(s.id).slice(0,8))}…</div>
+        <div class="admin-report-acts">
+          <button type="button" class="mini" data-aact="sp-view" data-sid="${spEsc(s.id)}" data-tab="chat">👁️ 查看全部内容</button>
+          <button type="button" class="mini" data-aact="sp-view" data-sid="${spEsc(s.id)}" data-tab="reports">🚨 举报记录${totR?' ('+totR+(pc?' · '+pc+' 新':'')+')':''}</button>
+          ${!s.deleted_at?`<button type="button" class="mini ${s.banned_at?'':'danger'}" data-aact="sp-ban" data-sid="${spEsc(s.id)}" data-ban="${s.banned_at?'0':'1'}">${s.banned_at?'✅ 解封空间':'🚫 封禁空间'}</button>`:''}
+          ${!s.deleted_at?`<button type="button" class="mini danger" data-aact="sp-dissolve" data-sid="${spEsc(s.id)}">🗑️ 删除空间</button>`:'<span style="font-size:12px;color:var(--muted)">已解散空间仅可查看存档</span>'}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function refreshAdminSpaceDom(){
+    const panel=document.getElementById('adminPanel');
+    if(!panel||panel.classList.contains('hide')) return;
+    const listBox=document.getElementById('admSpaceListBox');
+    if(listBox) listBox.innerHTML=renderAdminSpaceListHTML();
+    const membersTotal=Object.values(admStats).reduce((a,s)=>a+(s.m||0),0);
+    const reportedN=admSpaces.filter(s=>spacePendingCount(s.id)>0).length;
+    const bannedN=admSpaces.filter(s=>s.banned_at&&!s.deleted_at).length;
+    const setTxt=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+    setTxt('admSpTotal', admSpaces.length);
+    setTxt('admSpTotalTxt', admSpaces.length);
+    setTxt('admSpMembers', membersTotal);
+    setTxt('admSpReported', reportedN);
+    setTxt('admSpBanned', bannedN);
+  }
+  function setAdminSpaceSearch(v){ admSpaceSearch=v||''; refreshAdminSpaceDom(); }
+  function setAdminSpaceFilter(f){ admSpaceFilter=f||'all'; if(typeof window.refreshAdmin==='function') window.refreshAdmin(); else refreshAdminSpaceDom(); }
+
+  // 管理员封禁 / 解封 / 删除（解散）空间 —— 走 SQL security definer 函数
+  async function adminSetSpaceStatus(sid, opt){
+    if(!isForumAdmin()){ spToast('只有论坛管理员可以执行此操作'); return false; }
+    const sp=admSpaces.find(x=>x.id===sid)||{id:sid,name:''};
+    const args={p_space:sid, p_ban:null, p_dissolve:false};
+    if(opt.ban===true){
+      const ok=await spConfirm('封禁团体空间','确定封禁「<b>'+spEsc(sp.name||'')+'</b>」吗？<br>封禁后所有成员仍可看到历史内容，但<b>不能发言、不能写日记、新用户不能加入</b>。你随时可以解封。','确认封禁');
+      if(!ok) return false;
+      args.p_ban=true;
+    }else if(opt.ban===false){
+      args.p_ban=false;
+    }
+    if(opt.dissolve){
+      const ok=await spConfirm('删除团体空间','确定删除（解散）「<b>'+spEsc(sp.name||'')+'</b>」吗？<br>· 所有成员立即无法进入，密钥失效<br>· 数据会作为存档保留，你仍可在「已解散/删除」筛选中查看<br>· 你也可以先去「查看全部内容」核实情况','确认删除');
+      if(!ok) return false;
+      args.p_dissolve=true;
+    }
+    try{
+      const {error}=await cli().rpc('group_admin_set_status', args);
+      if(error) throw error;
+      if(args.p_dissolve){ spToast('已删除（解散）该空间'); }
+      else if(args.p_ban===true){ spToast('已封禁该空间'); }
+      else if(args.p_ban===false){ spToast('已解除封禁'); }
+      admSpacesLoaded=false;
+      await loadAdminSpaces(true);
+      return true;
+    }catch(e){
+      const msg=String(e.message||e);
+      if(/PGRST202|404|does not exist|schema cache/i.test(msg)) spToast('请先在 Supabase 运行「团体空间-v3.6.1更新.sql」后再使用封禁/删除功能');
+      else spToast('操作失败：'+msg);
+      return false;
+    }
+  }
+
+  async function handleReportStatus(rid, markHandled){
+    try{
+      const st=markHandled?'handled':'pending';
+      const {error}=await cli().from('group_reports').update({status:st,handled_at:markHandled?new Date().toISOString():null}).eq('id',rid);
+      if(error) throw error;
+      admReports=admReports.map(r=>r.id===rid?Object.assign({},r,{status:st}):r);
+      if(vReports.length) vReports=vReports.map(r=>r.id===rid?Object.assign({},r,{status:st}):r);
+      updateSpaceReportBadge();
+      if(vSpace) renderViewerBody(); else refreshAdminSpaceDom();
+      spToast(markHandled?'该举报已标记为已处理':'已恢复为待处理');
+    }catch(e){ spToast('操作失败：'+(e.message||e)); }
+  }
+
+  // ---------- 只读空间查看器（管理员重点功能） ----------
+  let vSpace=null, vMembers=[], vMsgs=[], vDiaries=[], vReports=[], vTab='chat';
+  let vLoading=false, vErr='', vSearch='', vMemberFilter='all', vShowDeleted=true, vVisFilter='all';
+
+  function ensureViewerDom(){
+    let el=document.getElementById('adminSpaceViewer');
+    if(el) return el;
+    el=document.createElement('div');
+    el.id='adminSpaceViewer';
+    el.className='admin-space-viewer hide';
+    el.setAttribute('role','dialog');
+    el.setAttribute('aria-label','管理员只读查看团体空间');
+    el.innerHTML=`
+      <div class="asv-bar">
+        <button type="button" class="mini" id="asvBack">← 返回空间列表</button>
+        <div class="asv-title" id="asvTitle">🏫 团体空间</div>
+        <div class="asv-bar-acts" id="asvBarActs"></div>
+      </div>
+      <div class="asv-scroll" id="asvScroll"></div>`;
+    document.body.appendChild(el);
+    el.querySelector('#asvBack').onclick=closeAdminViewer;
+    el.querySelector('#asvBarActs').addEventListener('click', async e=>{
+      const b=e.target.closest('[data-asvact]'); if(!b) return;
+      const act=b.dataset.asvact;
+      if(act==='reload'){ await openAdminSpaceViewer(vSpace.id, vTab, true); }
+      else if(act==='ban' && vSpace){ await adminSetSpaceStatus(vSpace.id, {ban: !vSpace.banned_at}); await openAdminSpaceViewer(vSpace.id, vTab, true); }
+      else if(act==='dissolve' && vSpace){ await adminSetSpaceStatus(vSpace.id, {dissolve:true}); await openAdminSpaceViewer(vSpace.id, vTab, true); }
+      else if(act==='golight'){
+        try{ window.openLightbox&&window.openLightbox(b.dataset.src); }catch(err){}
+      }
+    });
+    el.addEventListener('click', e=>{
+      const t=e.target.closest('[data-asv]'); if(!t) return;
+      const k=t.dataset.asv;
+      if(k==='tab'){ vTab=t.dataset.tab; renderViewerTabs(); renderViewerBody(); }
+      else if(k==='rstatus'){ handleReportStatus(+t.dataset.rid, t.dataset.h==='1'); }
+      else if(k==='rjump'){ vTab='chat'; renderViewerTabs(); renderViewerBody(); }
+      else if(k==='viewuser'){ if(t.dataset.uid){ try{ window.openUserProfile&&window.openUserProfile(t.dataset.uid); }catch(err){} } }
+    });
+    el.querySelector('#asvScroll').addEventListener('input', e=>{
+      if(e.target.id==='asvSearchInp'){ vSearch=e.target.value; renderViewerBody(true); }
+    });
+    el.querySelector('#asvScroll').addEventListener('change', e=>{
+      if(e.target.id==='asvMemSel'){ vMemberFilter=e.target.value; renderViewerBody(true); }
+      if(e.target.id==='asvDelChk'){ vShowDeleted=e.target.checked; renderViewerBody(true); }
+      if(e.target.id==='asvVisSel'){ vVisFilter=e.target.value; renderViewerBody(true); }
+    });
+    return el;
+  }
+
+  async function openAdminSpaceViewer(spaceId, tab, keepFilters){
+    if(!isForumAdmin()){ spToast('仅论坛管理员可查看'); return; }
+    if(!spaceId) return;
+    const spP=document.getElementById('spacePanel');
+    if(spP&&!spP.classList.contains('hide')) closeSpacePanel();
+    const el=ensureViewerDom();
+    el.classList.remove('hide');
+    vTab=tab||'chat';
+    if(!keepFilters){ vSearch=''; vMemberFilter='all'; vShowDeleted=true; vVisFilter='all'; }
+    vLoading=true; vErr='';
+    if(vSpace&&vSpace.id!==spaceId){ vSpace=null; }
+    try{ window.lockScroll&&window.lockScroll(); }catch(e){}
+    renderViewerShell();
+    renderViewerTabs();
+    document.getElementById('asvScroll').innerHTML='<div class="space-empty" style="padding:40px">正在读取空间全部内容（聊天、成员、所有可见性日记、举报）…</div>';
+
+    const r=await Promise.allSettled([
+      cli().from('group_spaces').select('*').eq('id',spaceId).maybeSingle(),
+      cli().from('group_members').select('*').eq('space_id',spaceId).order('created_at',{ascending:true}).limit(2000),
+      cli().from('group_messages').select('*').eq('space_id',spaceId).order('id',{ascending:false}).limit(500), // 故意不滤 deleted_at：管理员看全部
+      cli().from('group_diary').select('*').eq('space_id',spaceId).order('created_at',{ascending:false}).limit(500), // 故意不滤可见性/作者：管理员全可见
+      cli().from('group_reports').select('*').eq('space_id',spaceId).order('created_at',{ascending:false}).limit(200)
+    ]);
+    vLoading=false;
+    const [sR,mR,gR,dR,repR]=r;
+    if(sR.status==='fulfilled'&&!sR.value.error) vSpace=sR.value.data||admSpaces.find(x=>x.id===spaceId)||{id:spaceId,name:'(未知空间)'};
+    else { vErr='读取空间信息失败：'+((sR.value&&sR.value.error&&sR.value.error.message)||sR.reason||''); vSpace=admSpaces.find(x=>x.id===spaceId)||{id:spaceId,name:''}; }
+
+    const errs=[];
+    if(mR.status==='fulfilled'&&!mR.value.error) vMembers=mR.value.data||[]; else { vMembers=[]; errs.push('成员：'+((mR.value&&mR.value.error&&mR.value.error.message)||mR.reason||'读取失败')); }
+    if(gR.status==='fulfilled'&&!gR.value.error) vMsgs=(gR.value.data||[]).slice().reverse(); else { vMsgs=[]; errs.push('聊天：'+((gR.value&&gR.value.error&&gR.value.error.message)||gR.reason||'读取失败')); }
+    if(dR.status==='fulfilled'&&!dR.value.error) vDiaries=dR.value.data||[]; else { vDiaries=[]; errs.push('日记：'+((dR.value&&dR.value.error&&dR.value.error.message)||dR.reason||'读取失败')); }
+    if(repR.status==='fulfilled'&&!repR.value.error) vReports=repR.value.data||[]; else { vReports=[]; errs.push('举报：'+((repR.value&&repR.value.error&&repR.value.error.message)||repR.reason||'读取失败')); }
+    if(errs.length) vErr=errs.join('；');
+
+    // 密友名单（管理员可读全部）
+    try{
+      if(vDiaries.length){
+        const ids=vDiaries.map(d=>d.id);
+        const {data:sh}=await cli().from('group_diary_shared').select('diary_id,user_id').in('diary_id',ids).limit(5000);
+        const map={}; (sh||[]).forEach(x=>{ (map[x.diary_id]=map[x.diary_id]||[]).push(x.user_id); });
+        vDiaries=vDiaries.map(d=>Object.assign({},d,{_shared:map[d.id]||[]}));
+      }
+    }catch(e){}
+    renderViewerShell();
+    renderViewerTabs();
+    renderViewerBody();
+  }
+
+  function closeAdminViewer(){
+    const el=document.getElementById('adminSpaceViewer');
+    if(el) el.classList.add('hide');
+    vSpace=null;
+    try{ window.unlockScroll&&window.unlockScroll(); }catch(e){}
+  }
+
+  function renderViewerShell(){
+    if(!vSpace) return;
+    const title=document.getElementById('asvTitle');
+    if(title) title.innerHTML='🏫 '+spEsc(vSpace.name||'未命名空间')+(vSpace.deleted_at?' <span class="sp-badge" style="background:#e5e7eb;color:#4b5563">已解散</span>':vSpace.banned_at?' <span class="sp-badge" style="background:#fee2e2;color:#b91c1c">🚫 已封禁</span>':'');
+    const acts=document.getElementById('asvBarActs');
+    if(acts) acts.innerHTML=`<button type="button" class="mini" data-asvact="reload">🔄 刷新</button>
+      ${!vSpace.deleted_at?`<button type="button" class="mini ${vSpace.banned_at?'':'danger'}" data-asvact="ban">${vSpace.banned_at?'✅ 解封':'🚫 封禁'}</button><button type="button" class="mini danger" data-asvact="dissolve">🗑️ 删除空间</button>`:''}`;
+  }
+  function renderViewerTabs(){
+    const sc=document.getElementById('asvScroll'); if(!sc||!vSpace) return;
+    let bar=document.getElementById('asvTabs');
+    if(!bar){ bar=document.createElement('div'); bar.id='asvTabs'; bar.className='asv-tabs'; sc.parentNode.insertBefore(bar, sc); }
+    const pend=vReports.filter(r=>r.status!=='handled').length;
+    const tabs=[['chat','💬 聊天 ('+vMsgs.length+')'],['members','👥 成员 ('+vMembers.length+')'],['diary','📔 日记 ('+vDiaries.length+')'],['reports','🚨 举报 ('+vReports.length+(pend?' / 待处理'+pend:'')+')']];
+    bar.innerHTML=tabs.map(t=>`<button type="button" class="space-tab ${vTab===t[0]?'active':''}" data-asv="tab" data-tab="${t[0]}">${t[1]}</button>`).join('');
+  }
+  function vMemberName(uid){
+    const m=vMembers.find(x=>x.user_id===uid);
+    const sn=m&&(m.nickname||'').trim();
+    const pn=(prof(uid)&&prof(uid).nickname)||'';
+    if(sn&&pn&&sn!==pn) return sn+'（论坛：'+pn+'）';
+    return sn||pn||('用户 '+String(uid||'').slice(0,6));
+  }
+  function renderViewerBody(keepScroll){
+    const sc=document.getElementById('asvScroll'); if(!sc||!vSpace) return;
+    const prevTop=sc.scrollTop;
+    const activeId=(keepScroll&&document.activeElement&&sc.contains(document.activeElement))?document.activeElement.id:'';
+    const notice=`<div class="asv-notice">👑 <b>论坛管理员只读巡查</b>：正在查看全部原始内容（不受可见性/删除标记限制）。管理员<b>不能修改或删除空间内的任何内容</b>。${vSpace.join_code?` · 密钥：<code>${spEsc(vSpace.join_code)}</code>`:''}</div>
+      ${vErr?`<div class="asv-errbox">⚠️ ${spEsc(vErr)}<br>若提示缺少权限或字段，请在 Supabase 运行 <b>团体空间-v3.6.1更新.sql</b> 后点「🔄 刷新」。</div>`:''}`;
+
+    if(vTab==='chat'){
+      const q=vSearch.trim().toLowerCase();
+      const shown=vMsgs.filter(m=>{
+        if(!vShowDeleted&&m.deleted_at) return false;
+        if(vMemberFilter!=='all'&&m.user_id!==vMemberFilter) return false;
+        if(q){ const nm=vMemberName(m.user_id).toLowerCase(); if((m.content||'').toLowerCase().indexOf(q)<0&&nm.indexOf(q)<0) return false; }
+        return true;
+      });
+      const opts=vMembers.map(m=>`<option value="${spEsc(m.user_id)}" ${vMemberFilter===m.user_id?'selected':''}>${spEsc((m.nickname||'').trim()||nickOf(m.user_id))}</option>`).join('');
+      sc.innerHTML=notice+`
+        <div class="asv-tools">
+          <input type="text" id="asvSearchInp" placeholder="🔍 搜索聊天内容或发送人昵称…" value="${spEsc(vSearch)}">
+          <select id="asvMemSel"><option value="all">全部成员</option>${opts}</select>
+          <label class="asv-chk"><input type="checkbox" id="asvDelChk" ${vShowDeleted?'checked':''}> 含已删除/清空 (${vMsgs.filter(m=>m.deleted_at).length})</label>
+        </div>
+        <div class="asv-count-line">显示 ${shown.length} / 最近 ${vMsgs.length} 条（上限 500 条）</div>
+        <div class="asv-msgs">
+          ${shown.length?shown.map(m=>{
+            const av=(prof(m.user_id)&&prof(m.user_id).avatar)||'😀';
+            const isOwn=m.role==='owner'||m.user_id===vSpace.owner_id||vMembers.some(x=>x.user_id===m.user_id&&x.role==='owner');
+            return `<div class="sp-msg ${m.deleted_at?'asv-deleted':''}" style="max-width:100%">
+              <div class="sp-msg-av">${avHtml(av)}</div>
+              <div class="sp-msg-body" style="flex:1;min-width:0">
+                <div class="sp-msg-name">${spEsc(vMemberName(m.user_id))}${isOwn?' <span class="sp-badge">圈主</span>':''}${m.deleted_at?' <span class="sp-badge" style="background:#e5e7eb;color:#4b5563">已删除/已清空</span>':''}</div>
+                <div class="sp-bubble">${m.content?spEsc(m.content):''}${m.image_url?`<img src="${spEsc(m.image_url)}" style="cursor:zoom-in;max-width:200px;display:block;border-radius:8px;margin-top:4px" onclick="window.OCSpace.openViewerImg('${spEsc(m.image_url)}')">`:''}</div>
+                <div class="sp-msg-meta">${fmtDate(m.created_at)} · ID ${m.id}</div>
+              </div>
+            </div>`;
+          }).join(''):'<div class="space-empty">没有符合条件的消息</div>'}
+        </div>`;
+    }else if(vTab==='members'){
+      sc.innerHTML=notice+`<div class="asv-count-line">共 ${vMembers.length} 名成员（资料只读，不可修改/移除）</div><div class="space-members-list">`+
+        (vMembers.length?vMembers.map(m=>{
+          const av=(prof(m.user_id)&&prof(m.user_id).avatar)||'😀';
+          const isOwn=m.role==='owner'||m.user_id===vSpace.owner_id;
+          const gn=(prof(m.user_id)&&prof(m.user_id).nickname)||'';
+          return `<div class="sp-member">
+            <div class="sp-member-av">${avHtml(av)}</div>
+            <div class="sp-member-body">
+              <div class="sp-member-name">${spEsc((m.nickname||'').trim()||nickOf(m.user_id))}${isOwn?'<span class="sp-badge">👑 圈主</span>':''}${gn&&(m.nickname||'')!==gn?`<span style="font-size:12px;font-weight:500;color:var(--muted)">论坛昵称：${spEsc(gn)}</span>`:''}</div>
+              <div class="sp-member-status">${m.status?'🟢 '+spEsc(m.status):'<span style="color:#9ca3af">未设置状态</span>'} · 加入于 ${fmtDate(m.created_at)}</div>
+              ${m.bio?`<div class="sp-member-bio">📝 ${spEsc(m.bio)}</div>`:''}
+              <div class="sp-member-acts"><button type="button" class="mini" data-asv="viewuser" data-uid="${spEsc(m.user_id)}">👤 查看论坛主页</button></div>
+            </div>
+          </div>`;
+        }).join(''):'<div class="space-empty">暂无成员</div>')+'</div>';
+    }else if(vTab==='diary'){
+      const list=vDiaries.filter(d=>vVisFilter==='all'||d.visibility===vVisFilter);
+      sc.innerHTML=notice+`
+        <div class="asv-tools">
+          <select id="asvVisSel">
+            <option value="all" ${vVisFilter==='all'?'selected':''}>全部可见范围（共 ${vDiaries.length} 篇）</option>
+            <option value="private" ${vVisFilter==='private'?'selected':''}>🔒 仅自己</option>
+            <option value="close" ${vVisFilter==='close'?'selected':''}>💛 密友</option>
+            <option value="admin" ${vVisFilter==='admin'?'selected':''}>👑 圈主</option>
+            <option value="space" ${vVisFilter==='space'?'selected':''}>👥 空间成员</option>
+          </select>
+          <span class="sp-adm-note" style="margin:0">当前显示 ${list.length} 篇（含作者设为私密的日记，仅论坛管理员可见）</span>
+        </div>
+        <div class="space-diary-list">`+
+        (list.length?list.map(d=>{
+          const shared=(d._shared||[]).map(uid=>spEsc(vMemberName(uid))).join('、');
+          return `<div class="sp-diary-card">
+            <div class="sp-diary-meta">
+              <span class="sp-diary-vis ${spEsc(d.visibility)}">${visLabel(d.visibility)}</span>
+              <span style="font-weight:700;color:var(--sub)">${spEsc(vMemberName(d.user_id))}</span>
+              <span>${fmtDate(d.created_at)}</span>
+              ${shared?'<span>💛 密友：'+shared+'</span>':''}
+            </div>
+            ${d.title?'<h4>'+spEsc(d.title)+'</h4>':''}
+            <div class="sp-diary-text">${spEsc(d.content||'')}</div>
+          </div>`;
+        }).join(''):'<div class="space-empty">没有符合筛选的日记</div>')+'</div>';
+    }else{
+      sc.innerHTML=notice+`<div class="asv-count-line">本空间共收到 ${vReports.length} 条举报 · 处理举报后，可切到「聊天 / 日记 / 成员」核实内容</div>`+
+        (vReports.length?vReports.map(r=>{
+          const rn=(prof(r.reporter_id)&&prof(r.reporter_id).nickname)||('用户 '+String(r.reporter_id||'').slice(0,6));
+          const done=r.status==='handled';
+          return `<div class="admin-report ${done?'handled':''}" style="margin-bottom:8px">
+            <div class="admin-report-head"><span class="report-reason-tag">${spEsc(r.reason||'未填写原因')}</span><span class="admin-report-meta">举报人：<b>${spEsc(rn)}</b> · ${fmtDate(r.created_at)}${done?'<span class="handled-badge">已处理</span>':'<span style="color:#dc2626;font-weight:700"> · 待处理</span>'}</span></div>
+            ${r.detail?`<div class="admin-report-detail">补充说明：${spEsc(r.detail)}</div>`:'<div class="admin-report-detail" style="color:var(--muted)">无补充说明</div>'}
+            <div class="admin-report-acts">
+              <button type="button" class="mini" data-asv="rjump">💬 去核实聊天</button>
+              <button type="button" class="mini ${done?'':'danger'}" data-asv="rstatus" data-rid="${r.id}" data-h="${done?'0':'1'}">${done?'恢复为待处理':'✅ 标记已处理'}</button>
+            </div>
+          </div>`;
+        }).join(''):'<div class="empty"><span class="emoji">✅</span>本空间目前没有收到举报</div>');
+    }
+    if(keepScroll){
+      sc.scrollTop=prevTop;
+      if(activeId==='asvSearchInp'){
+        const inp=document.getElementById('asvSearchInp');
+        if(inp){ try{ inp.focus(); const n=inp.value.length; inp.setSelectionRange(n,n); }catch(e){} }
+      }
+    }
+  }
+
+  function adminSpaceAction(b){
+    const act=b.dataset.aact, sid=b.dataset.sid;
+    if(act==='sp-view'){ openAdminSpaceViewer(sid, b.dataset.tab||'chat'); }
+    else if(act==='sp-ban'){ adminSetSpaceStatus(sid, {ban: b.dataset.ban==='1'}); }
+    else if(act==='sp-dissolve'){ adminSetSpaceStatus(sid, {dissolve:true}); }
+    else if(act==='sp-filter'){ setAdminSpaceFilter(b.dataset.f||'all'); }
+    else if(act==='sp-reload'){ admSpacesLoaded=false; loadAdminSpaces(true).catch(()=>{}); }
+  }
+
   // ---------- 事件绑定 ----------
   function bindSpaceEvents(){
     const btn=document.getElementById('spaceBtn');
-    if(btn) btn.onclick=()=>{ if(typeof window.isGuest==='function'&&window.isGuest()){ window.guestBlock&&window.guestBlock('团体空间'); return; } openSpacePanel(); };
+    if(btn) btn.onclick=()=>{ if(isGuestNow()&&!me()){ try{window.guestBlock&&window.guestBlock('团体空间');}catch(e){} return; } openSpacePanel(); };
     const back=document.getElementById('spaceBack');
-    if(back) back.onclick=()=>{
-      if(openSpace){ leaveSpaceRoom(); }
-      else closeSpacePanel();
-    };
+    if(back) back.onclick=()=>{ if(openSpace) leaveSpaceRoom(); else closeSpacePanel(); };
     const createBtn=document.getElementById('spaceCreateBtn');
-    if(createBtn) createBtn.onclick=createSpaceFlow;
+    if(createBtn){ createBtn.type='button'; createBtn.onclick=()=>openCreateSpaceDialog(); }
     const joinBtn=document.getElementById('spaceJoinBtn');
     if(joinBtn) joinBtn.onclick=joinSpaceFlow;
     const joinInp=document.getElementById('spaceJoinCode');
@@ -9571,7 +10309,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     const chatInp=document.getElementById('spaceChatInput');
     if(chatInp){
       chatInp.addEventListener('input',()=>{ updateChatCount(); updateMentionBar(); });
-      chatInp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); if(e.target.closest('#spaceMentionBar')===null) sendMessage(); } });
+      chatInp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendMessage(); } });
       chatInp.addEventListener('click',()=>updateMentionBar());
       chatInp.addEventListener('blur',()=>setTimeout(hideMentionBar,200));
     }
@@ -9581,9 +10319,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     const file=document.getElementById('spaceChatFile'); if(file) file.onchange=onChatFilePicked;
     const clearBtn=document.getElementById('spaceClearChat'); if(clearBtn) clearBtn.onclick=clearChat;
     const leaveBtn=document.getElementById('spaceLeaveBtn'); if(leaveBtn) leaveBtn.onclick=leaveCurrentSpace;
+    const disBtn=document.getElementById('spaceDissolveBtn'); if(disBtn) disBtn.onclick=dissolveCurrentSpace;
+    const repBtn=document.getElementById('spaceReportBtn'); if(repBtn) repBtn.onclick=openReportSpaceDialog;
     const chatList=document.getElementById('spaceChatList');
     if(chatList) chatList.addEventListener('click',e=>{
       const del=e.target.closest('[data-spdel]'); if(del){ deleteSpaceMessage(+del.dataset.spdel); return; }
+      const rep=e.target.closest('[data-spreply]');
+      if(rep){
+        const m=spaceMessages.find(x=>x.id===+rep.dataset.spreply);
+        if(m){ const inp=document.getElementById('spaceChatInput'); if(inp&&!isSpaceBanned()){ const nm=memberName(m.user_id); inp.value=('@'+nm+' ').slice(0,40); inp.focus(); updateMentionBar(); } }
+        return;
+      }
       const lb=e.target.closest('[data-splight]'); if(lb){ try{ window.openLightbox&&window.openLightbox(lb.dataset.splight); }catch(err){} return; }
     });
     const memList=document.getElementById('spaceMembersList');
@@ -9606,21 +10352,27 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       const ed=e.target.closest('[data-dedit]'); if(ed){ openDiaryEditor(+ed.dataset.dedit); return; }
       const dl=e.target.closest('[data-ddel]'); if(dl){ deleteDiary(+dl.dataset.ddel); return; }
     });
-    // ESC 关闭
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'){
+        if(document.querySelector('.sp-dlg-mask')) return;
+        const v=document.getElementById('adminSpaceViewer');
+        if(v&&!v.classList.contains('hide')){ closeAdminViewer(); return; }
         const p=document.getElementById('spacePanel');
         if(p&&!p.classList.contains('hide')){ if(openSpace) leaveSpaceRoom(); else closeSpacePanel(); }
       }
     });
-    // 页面加载后若有刚进空间 刷新 badge
-    setTimeout(()=>{ if(window.currentUser&&typeof window.currentUser.id==='string'&&!window.isGuest?.()) loadMySpaces().then(renderSpaceHome).catch(()=>{}); }, 2500);
+    setTimeout(()=>{ if(me()&&!isGuestNow()) loadMySpaces().then(renderSpaceHome).catch(()=>{}); }, 2500);
   }
 
-  // 暴露内部供调试/测试
-  Object.assign(G,{openSpacePanel,closeSpacePanel,enterSpace,leaveSpaceRoom,loadMySpaces,renderSpaceHome,sendMessage,loadMembers,loadMessages,loadDiaries,createSpaceFlow,joinSpaceFlow,setSpaceTab,bindSpaceEvents});
-  // 注意：不能用 Object.assign 带 getter（会被求值成快照）；直接 defineProperty
-  try{ Object.defineProperty(G,'_state',{enumerable:true,get(){ return {mySpaces,openSpace,spaceMembers,spaceMessages,spaceDiaries,spTab}; }}); }catch(e){}
+  Object.assign(G,{
+    openSpacePanel,closeSpacePanel,enterSpace,leaveSpaceRoom,loadMySpaces,renderSpaceHome,
+    sendMessage,loadMembers,loadMessages,loadDiaries,createSpaceFlow:openCreateSpaceDialog,joinSpaceFlow,
+    setSpaceTab,bindSpaceEvents,dissolveCurrentSpace,
+    renderAdminSpacesHTML,loadAdminSpaces,refreshSpaceReportBadgeOnly,adminSpaceAction,
+    openAdminSpaceViewer,closeAdminViewer,setAdminSpaceSearch,setAdminSpaceFilter
+  });
+  G.openViewerImg=function(src){ try{ window.openLightbox&&window.openLightbox(src); }catch(e){} };
+  try{ Object.defineProperty(G,'_state',{enumerable:true,get(){ return {mySpaces,openSpace,spaceMembers,spaceMessages,spaceDiaries,spTab, vSpace,vMsgs,vDiaries,vReports,vTab, admSpaces,admReports}; }}); }catch(e){}
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bindSpaceEvents);
   else bindSpaceEvents();
