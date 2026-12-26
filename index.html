@@ -228,7 +228,7 @@ document.addEventListener('focusout', function(e){ hideTip(); }, true);
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1a73e8">
 <title>Open Corner · 小论坛</title>
-<meta name="oc-build" content="3.6.2">
+<meta name="oc-build" content="3.6.3">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%273%27%20y1%3D%273%27%20x2%3D%2721%27%20y2%3D%2721%27%20gradientUnits%3D%27userSpaceOnUse%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%234285F4%27%2F%3E%3Cstop%20offset%3D%27.38%27%20stop-color%3D%27%23EA4335%27%2F%3E%3Cstop%20offset%3D%27.7%27%20stop-color%3D%27%23FBBC04%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2334A853%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M16%203.5H8.5a5%205%200%200%200-5%205v7a5%205%200%200%200%205%205h7a5%205%200%200%200%205-5V10%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272.3%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2718.6%27%20cy%3D%275.4%27%20r%3D%272.1%27%20fill%3D%27%23EA4335%27%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{
@@ -1624,7 +1624,7 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
   <button data-nav="my">📋<br>我的</button>
 </nav>
 
-<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息 · build 3.6.0</span></footer>
+<footer>Open Corner · 一个不关门的角落<br><span style="letter-spacing:2px">A CORNER WITHOUT A DOOR</span><br><span style="font-size:12px;opacity:.72">自建小站 · 非商业运营 · 请自行辨别信息 · build 3.6.3</span></footer>
 <div class="badge-fx" id="badgeFx" aria-hidden="true"><span class="badge-img badge-fx-img"></span><div class="badge-fx-word">Open Corner</div></div>
 <div class="ot" id="ocTour" role="dialog" aria-modal="true" aria-label="新手教程">
   <div id="otBg"></div>
@@ -4603,7 +4603,7 @@ function bindEvents(){
   $('userHomeClose').onclick=closeUserProfile;
   $('uhPosts').addEventListener('click',e=>{const lb=e.target.closest('[data-lightbox]');if(lb){openLightbox(lb.dataset.lightbox);return}const au=e.target.closest('[data-author]');if(au){openUserProfile(au.dataset.author);return}const b=e.target.closest('[data-act]');if(b){const act=b.dataset.act,uid=b.dataset.uid,id=b.dataset.id;if(act==='follow')toggleFollow(uid);else if(act==='dm')startDM(uid);else if(act==='report'){if(id)openReport(b.dataset.ctype||'post',id);else openReport('user',uid);}else if(act==='like')toggleLike(id);else if(act==='fav')toggleFav(id);else if(act==='comment')openPostDetail(id);else if(act==='edit')openEditPost(id);else if(act==='hide')hidePost(id);else if(act==='pin')togglePinPost(id);else if(act==='unpin')togglePinPost(id);else if(act==='restore')restorePost(id);else if(act==='delete')deletePost(id);return;}const card=e.target.closest('.post-card');if(card&&card.dataset.id)openPostDetail(card.dataset.id);});
   $('dmPanelClose').onclick=closeDMPanel;
-  $('dmBack').onclick=()=>{$('dmChat').classList.add('hide');$('dmList').classList.remove('hide')};
+  $('dmBack').onclick=()=>{activeConvId=null;$('dmChat').classList.add('hide');$('dmList').classList.remove('hide')};
   // 聊天界面内的举报入口（私信列表顶栏不再放举报，避免和聊天内重复）
   $('dmChatReportBtn').onclick=()=>{if(activeConvId)openDMReport(activeConvId,null)};
   $('dmSend').onclick=sendDM;
@@ -7274,19 +7274,29 @@ async function openDMChat(convId){
   $('dmChat').classList.remove('hide');$('dmList').classList.add('hide');
   $('dmMessages').innerHTML='<div class="dm-empty">加载中…</div>';
   await loadMessages(convId);
-  // 已读回执：对方（发给我的人）的消息，在会话真正打开且页面前台可见时标记已读
-  markConversationRead(convId, otherOf(c));
+  // 已读回执：loadMessages 内部拉取完成后会统一补标（这里无需重复调用）
 }
-// 标记会话中「对方发来的、尚未已读」的消息为已读（仅此一列、仅限非自己发的消息，受 RLS 约束）
-async function markConversationRead(convId, otherId){
+/* 标记会话中「对方发来的、尚未已读」的消息为已读（仅此一列、仅限非自己发的消息，受 RLS 约束）
+   v3.6.3 修复：会话窗口没开着（已返回会话列表）时不标，避免「没看却显示已读」；非强制调用做 3 秒节流。
+   之前只在「打开会话那一刻」和「实时收到新消息那一刻」标记：后台期间实时连接被主动断开、
+   或切回前台只重拉消息不补标，导致对方明明看着屏幕上的消息，数据库里 read_at 仍为空，
+   一直拖到下次打开会话/发消息前才一次性标上（看起来像“人家发消息后才判定已读”）。 */
+const dmReadMarkAt={};
+async function markConversationRead(convId, otherId, force){
   if(document.visibilityState!=='visible')return;
-  if(!otherId)return;
+  if(!otherId||!convId)return;
+  if(activeConvId!==convId||$('dmChat').classList.contains('hide'))return;
+  const now=Date.now();
+  if(!force&&now-(dmReadMarkAt[convId]||0)<3000)return;
+  dmReadMarkAt[convId]=now;
   try{
-    await client.from('messages').update({read_at:new Date().toISOString()})
+    const {error}=await client.from('messages').update({read_at:new Date().toISOString()})
       .eq('conversation_id',convId).eq('sender_id',otherId).is('read_at',null);
+    if(error){console.warn('标记已读未生效：',error.message||error);return;}
     const mt=convMeta[convId];if(mt&&mt.unread){mt.unread=0;renderConversations();}
-  }catch(e){}
+  }catch(e){console.warn('标记已读异常：',e);}
 }
+function otherOfConvId(convId){const c=conversations.find(x=>x.id===convId);return c?otherOf(c):null;}
 // v2.0.5：聊天只拉轻字段（不含 image_url 大 base64），先秒出；旧消息的原图由 hydrateDMFull 后台补
 async function loadMessages(convId){
   try{
@@ -7304,6 +7314,9 @@ async function loadMessages(convId){
     dmThreadCache.set(convId,merged);
     renderChat(convId,merged);
     hydrateDMFull(convId,real);
+    // v3.6.3：每次把会话消息拉回来（打开会话、实时重拉、8 秒轮询、切回前台补拉）都顺手补标一次已读（3 秒内不重复发请求），
+    // 保证「屏幕上已经显示出来」的消息不会留在 read_at 为空的状态
+    markConversationRead(convId, otherOfConvId(convId));
   }catch(e){}
 }
 function renderChat(convId,msgs){
@@ -7488,16 +7501,15 @@ function subscribeRealtime(){
     }).subscribe();
     client.channel('dm-'+currentUser?.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},(payload)=>{
       const m=payload.new;if(!m)return;
-      if(activeConvId&&m.conversation_id===activeConvId){
+      if(activeConvId&&m.conversation_id===activeConvId&&!$('dmChat').classList.contains('hide')){
+        // loadMessages 内会自动补标已读（窗口开着且页面前台时），无需重复调用
         loadMessages(activeConvId);
-        // 新消息是对方发来的 → 我正在看，直接标记已读（对方随后会看到「已读」）
-        if(m.sender_id&&m.sender_id!==currentUser?.id)markConversationRead(activeConvId,m.sender_id);
       }
       loadConversations().catch(()=>{});
     }).on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},(payload)=>{
       // 已读回执：对方打开会话把我的消息标记 read_at → 我这边气泡实时变「已读」
       const m=payload.new;if(!m)return;
-      if(activeConvId&&m.conversation_id===activeConvId)loadMessages(activeConvId);
+      if(activeConvId&&m.conversation_id===activeConvId&&!$('dmChat').classList.contains('hide'))loadMessages(activeConvId);
     }).subscribe();
     // 惩罚：徽标/我的惩罚状态实时刷新（管理员侧另走 loadAdminPunishments）
     client.channel('rt-punishments').on('postgres_changes',{event:'*',schema:'public',table:'punishments'},()=>{
